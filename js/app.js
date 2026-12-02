@@ -121,9 +121,14 @@
         e.stopPropagation();
         var layer = qs('[data-effect="like"]', card);
         var charEl = qs('.card-char', card);
-        // 广场人物同样使用 APNG 鞠躬动作
-        FX.triggerLike(layer, null);
-        replayBow(charEl);
+        if (cardData && cardData.useBowIdle) {
+          // 该卡片本身就是动画角色：切换成 APNG 鞠躬，播完回到静态首帧
+          FX.triggerLike(layer, null);
+          replayBow(charEl);
+        } else {
+          // 其余角色没有各自的鞠躬素材，用 CSS 前倾动作，不替换人物
+          FX.triggerLike(layer, charEl);
+        }
         cardData.liked = true;
         cardData.likeCount += 1;
         qs('.like-icon', likeBtn).src = DATA.asset('6.svg');
