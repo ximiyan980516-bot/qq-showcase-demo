@@ -12,13 +12,17 @@
   var effectRun = 0;
   var reducedMotion = global.matchMedia('(prefers-reduced-motion: reduce)');
 
+  // iOS Safari（含 iOS 上的 Chrome / 微信 / QQ 内置浏览器）至今未实现 Vibration API，
+  // 只有 Android 系浏览器可以直接震动。这里做能力探测，不支持时静默降级。
+  var supportsVibrate = typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function';
+
   function vibrate(pattern) {
+    if (!supportsVibrate) return false;
     try {
-      if ('vibrate' in navigator && typeof navigator.vibrate === 'function') {
-        navigator.vibrate(pattern);
-      }
+      // 必须在用户手势的同步调用栈里触发，放到异步回调中部分浏览器会静默失败
+      return navigator.vibrate(pattern);
     } catch (err) {
-      // iOS Safari 等不支持震动 API，静默忽略
+      return false;
     }
   }
 
@@ -83,6 +87,7 @@
   }
 
   global.Interactions = {
+    canVibrate: supportsVibrate,
     vibrate: vibrate,
     playEffect: playEffect,
     react: react,
