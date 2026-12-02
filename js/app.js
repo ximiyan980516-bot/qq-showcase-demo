@@ -73,6 +73,7 @@
         visual.insertBefore(placeLayer(shadow, card.shadow, 198, 264), badge);
       }
       var character = imageLayer(card.character[0] + '.png', 'card-char char-media');
+      character.dataset.idleSrc = character.src;
       visual.insertBefore(placeLayer(character, card.character.slice(1), 198, 264), badge);
 
       qs('.pieces-base', badge).src = card.badgeBase;
@@ -118,7 +119,9 @@
         e.stopPropagation();
         var layer = qs('[data-effect="like"]', card);
         var charEl = qs('.card-char', card);
-        FX.triggerLike(layer, charEl);
+        // 广场人物同样使用 APNG 鞠躬动作
+        FX.triggerLike(layer, null);
+        replayBow(charEl);
         cardData.liked = true;
         cardData.likeCount += 1;
         qs('.like-icon', likeBtn).src = DATA.asset('6.svg');
@@ -158,18 +161,52 @@
   }
 
   /**
-   * 播放一次鞠躬动画，结束后回到站立帧
-   * APNG 已改为只播放一轮，这里再用定时器兜底，避免个别浏览器忽略循环次数
+   * 播放一次鞠躬动画，结束后回到人物原来的静态图
+   * APNG 已是只播放一轮，这里再用定时器兜底，避免个别浏览器忽略循环次数
+   * @param {HTMLImageElement} character 人物图，需带 dataset.idleSrc
    */
+  var bowReady = false;
+
   function replayBow(character) {
     var cfg = DATA.showcase.bowCharacter;
+    var idleSrc = character.dataset.idleSrc;
+    if (!idleSrc) return;
     clearTimeout(character.bowTimer);
-    character.classList.add('is-bowing');
-    character.src = cfg.bow + '?t=' + Date.now();
-    character.bowTimer = setTimeout(function () {
-      character.src = cfg.idle;
-      character.classList.remove('is-bowing');
-    }, cfg.bowDuration);
+
+    function swap() {
+      // 先清空再赋同一个地址：复用浏览器缓存即可从头重播，不会重复下载
+      character.classList.add('is-bowing');
+      character.removeAttribute('src');
+      void character.offsetWidth;
+      character.src = cfg.bow;
+      character.bowTimer = setTimeout(function () {
+        character.src = idleSrc;
+        character.classList.remove('is-bowing');
+      }, cfg.bowDuration);
+    }
+
+    // 动画体积较大：未加载完先下载，避免人物出现空白，加载完再切换
+    if (bowReady) {
+      swap();
+      return;
+    }
+    var probe = new Image();
+    probe.onload = function () {
+      bowReady = true;
+      swap();
+    };
+    probe.src = cfg.bow;
+  }
+
+  /** 首屏渲染完成后在空闲时段预热鞠躬动画，减少首次点赞的等待 */
+  function warmUpBow() {
+    var run = function () {
+      var img = new Image();
+      img.onload = function () { bowReady = true; };
+      img.src = DATA.showcase.bowCharacter.bow;
+    };
+    if (typeof requestIdleCallback === 'function') requestIdleCallback(run, { timeout: 2500 });
+    else setTimeout(run, 1200);
   }
 
   function renderShowcaseGrid() {
@@ -210,6 +247,7 @@
         character.className = 'sc-character sc-character--bow char-media';
         character.alt = '';
         character.src = DATA.showcase.bowCharacter.idle;
+        character.dataset.idleSrc = DATA.showcase.bowCharacter.idle;
         // 与柜体图层一致：设计稿坐标以整屏（含 88px 顶栏）为原点，需减去顶栏高度
         var b = piece.slice(1);
         scGrid.appendChild(placeLayer(character, [b[0], b[1] - 88, b[2], b[3]], 428, 838));
@@ -407,4 +445,5 @@
   // -----------------------------------------------------------------
   renderSquareGrid();
   bindSquareEvents();
+  warmUpBow();
 })();
