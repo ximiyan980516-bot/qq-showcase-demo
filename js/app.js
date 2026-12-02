@@ -168,6 +168,7 @@
    * @param {HTMLImageElement} character 人物图，需带 dataset.idleSrc
    */
   var bowReady = false;
+  var bowRun = 0;
 
   function replayBow(character) {
     var cfg = DATA.showcase.bowCharacter;
@@ -176,11 +177,10 @@
     clearTimeout(character.bowTimer);
 
     function swap() {
-      // 先清空再赋同一个地址：复用浏览器缓存即可从头重播，不会重复下载
+      // 换一个 URL 片段即可让浏览器重新从第 0 帧解码播放；
+      // 片段不会发给服务器，仍然命中缓存，不会重复下载
       character.classList.add('is-bowing');
-      character.removeAttribute('src');
-      void character.offsetWidth;
-      character.src = cfg.bow;
+      character.src = cfg.bow + '#' + (++bowRun);
       character.bowTimer = setTimeout(function () {
         character.src = idleSrc;
         character.classList.remove('is-bowing');
