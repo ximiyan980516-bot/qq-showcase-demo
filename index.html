@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#5B86E5" />
+<title>QQ秀 · 穿搭广场 Demo</title>
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+<div id="app">
+
+  <!-- ============== 页面一：广场流 ============== -->
+  <section id="view-square" class="view is-active">
+    <header class="sq-header">
+      <button class="icon-btn" id="sq-menu-btn" aria-label="返回" type="button">
+        <img src="assets/CodeBuddyAssets/121_101251/5.svg" alt="" class="icon-img" />
+      </button>
+      <nav class="sq-tabs" id="sq-tabs">
+        <button class="sq-tab is-active" data-tab="friend">好友</button>
+        <button class="sq-tab" data-tab="group">群友</button>
+        <button class="sq-tab" data-tab="expert">达人</button>
+      </nav>
+      <span class="sq-header-spacer"></span>
+    </header>
+    <div class="sq-scroll" id="sq-scroll">
+      <div class="sq-grid" id="sq-grid"><!-- 卡片由 app.js 渲染 --></div>
+      <div class="sq-bottom-pad"></div>
+    </div>
+  </section>
+
+  <!-- ============== 页面二：他人展柜 ============== -->
+  <section id="view-showcase" class="view">
+    <header class="sc-header">
+      <button class="icon-btn" id="sc-back-btn" aria-label="返回" type="button">
+        <img src="assets/CodeBuddyAssets/121_101251/5.svg" alt="" class="icon-img" />
+      </button>
+      <h1 class="sc-title" id="sc-title">咕噜杏仁的展柜</h1>
+    </header>
+
+    <div class="sc-body">
+      <div class="sc-board">
+        <div class="sc-cabinet" id="sc-cabinet" aria-hidden="true"></div>
+        <div class="sc-grid" id="sc-grid" aria-label="展柜服装"></div>
+        <footer class="sc-footer">
+          <div class="sc-pills">
+            <button class="sc-pill" id="sc-pill-owner" type="button" aria-current="true">
+              <img class="sc-owner-avatar" src="assets/CodeBuddyAssets/121_101251/52.svg" alt="" />
+              <span>咕噜杏仁</span>
+            </button>
+            <button class="sc-pill" id="sc-pill-mine" type="button">
+              <img class="sc-mine-icon" src="assets/CodeBuddyAssets/121_101251/53.svg" alt="" />
+              <span>我的展柜</span>
+            </button>
+          </div>
+        </footer>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============== 页面三：客态半屏（叠加在广场流之上） ============== -->
+  <div id="view-halfsheet" class="halfsheet" aria-hidden="true">
+    <div class="halfsheet-mask" id="halfsheet-mask"></div>
+    <div class="halfsheet-panel" id="halfsheet-panel" role="dialog" aria-modal="true" aria-labelledby="hs-name">
+      <button class="halfsheet-handle" id="halfsheet-handle" type="button" aria-label="关闭"></button>
+
+      <div class="hs-stage" data-character-slot="halfsheet-scene">
+        <img class="char-media hs-scene-img" id="hs-scene-img" alt="" />
+        <button class="hs-char-wrap" id="hs-stage" type="button" aria-label="戳一戳形象" data-character-slot="halfsheet-main">
+          <span class="hs-shadow"></span>
+          <img class="char-media hs-hero-img" id="hs-hero-img" alt="" />
+        </button>
+        <div class="hs-top-gradient"></div>
+        <div class="effect-layer effect-layer--halfsheet" data-effect="poke" id="hs-effect-poke" aria-hidden="true"></div>
+      </div>
+
+      <div class="hs-header">
+        <div class="hs-avatar">
+          <img id="hs-avatar-img" src="assets/CodeBuddyAssets/121_101251/92.svg" alt="" />
+          <img class="hs-avatar-badge" src="assets/CodeBuddyAssets/121_101251/94.svg" alt="" />
+        </div>
+        <div class="hs-info">
+          <div class="hs-name" id="hs-name">咕噜杏仁</div>
+          <div class="hs-status">
+            <img src="assets/CodeBuddyAssets/121_101251/93.svg" alt="" />
+            <span id="hs-online-text">5G在线</span>
+          </div>
+        </div>
+        <div class="hs-actions">
+          <button class="hs-pill" type="button">查看资料</button>
+          <button class="hs-pill" type="button">发消息</button>
+        </div>
+      </div>
+
+      <div class="hs-follow-badge">
+        <img class="hs-badge-back" src="assets/CodeBuddyAssets/121_101251/97.svg" alt="" />
+        <img class="hs-badge-coin" src="assets/CodeBuddyAssets/121_101251/208.svg" alt="" />
+        <span id="hs-follow-count">20</span>
+      </div>
+      <div class="hs-shortcuts">
+        <span><img src="assets/CodeBuddyAssets/121_101251/95.svg" alt="" />展柜</span>
+        <span><img src="assets/CodeBuddyAssets/121_101251/96.svg" alt="" />秀场</span>
+      </div>
+      <div class="hs-sound" aria-hidden="true">
+        <img src="assets/CodeBuddyAssets/121_101251/100.svg" alt="" />
+      </div>
+      <div class="hs-stats">
+        <div class="hs-stat">
+          <img src="assets/CodeBuddyAssets/121_101251/103.svg" alt="" />
+          <span id="hs-stat-primary">124</span>
+        </div>
+        <div class="hs-stat">
+          <img src="assets/CodeBuddyAssets/121_101251/104.svg" alt="" />
+          <span>抓走</span>
+        </div>
+      </div>
+
+      <button class="hs-qqshow-pill" type="button">
+        <img src="assets/CodeBuddyAssets/121_101251/101.svg" alt="" />
+        <span>查看我的QQ秀</span>
+        <img src="assets/CodeBuddyAssets/121_101251/102.svg" alt="" />
+      </button>
+    </div>
+  </div>
+
+</div>
+
+<template id="tpl-square-card">
+  <article class="card" data-id="">
+    <div class="card-visual" data-character-slot="square-card">
+      <button class="card-open" data-action="open-halfsheet" type="button" aria-label="查看形象"></button>
+      <button class="pieces-badge" data-action="open-showcase" type="button">
+        <img class="pieces-base" alt="" />
+        <img class="pieces-figure" alt="" />
+        <span class="pieces-text"></span>
+        <img src="assets/CodeBuddyAssets/121_101251/7.svg" class="pieces-chevron" alt="" />
+      </button>
+    </div>
+    <div class="card-info">
+      <div class="card-update"></div>
+      <div class="card-meta">
+        <div class="card-name">
+          <img class="card-avatar" alt="" hidden />
+          <span class="card-name-text"></span>
+        </div>
+        <button class="like-btn" data-action="like" type="button">
+          <span class="like-anchor">
+            <img class="like-icon" alt="" />
+            <span class="effect-layer effect-layer--like" data-effect="like" aria-hidden="true"></span>
+          </span>
+          <span class="like-count"></span>
+        </button>
+      </div>
+    </div>
+  </article>
+</template>
+
+<template id="tpl-showcase-like">
+  <button class="sc-like" type="button" aria-label="给这套穿搭点赞">
+    <img class="like-icon" alt="" />
+    <span class="effect-layer effect-layer--like" data-effect="like" aria-hidden="true"></span>
+  </button>
+</template>
+
+<script src="js/data.js"></script>
+<script src="js/interactions.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
