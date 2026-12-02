@@ -439,8 +439,32 @@
       layer.style.left = (x - scene.left) + 'px';
       layer.style.top = (y - scene.top) + 'px';
       FX.triggerPoke(layer);
+      showRandomBubble();
     });
   })();
+
+  var bubbleEl = qs('#hs-bubble');
+  var bubbleTimer = null;
+  var lastBubble = -1;
+
+  /** 每次被戳随机换一条气泡，避免连续两次完全相同 */
+  function showRandomBubble() {
+    var list = DATA.halfSheet.bubbles;
+    var index = Math.floor(Math.random() * list.length);
+    if (list.length > 1 && index === lastBubble) index = (index + 1) % list.length;
+    lastBubble = index;
+
+    clearTimeout(bubbleTimer);
+    bubbleEl.classList.remove('is-show');
+    bubbleEl.src = list[index];
+    // 等一帧再加 is-show，保证连续点击也能重新播放弹出动画
+    requestAnimationFrame(function () {
+      bubbleEl.classList.add('is-show');
+    });
+    bubbleTimer = setTimeout(function () {
+      bubbleEl.classList.remove('is-show');
+    }, DATA.halfSheet.bubbleDuration);
+  }
 
   // -----------------------------------------------------------------
   // 初始化

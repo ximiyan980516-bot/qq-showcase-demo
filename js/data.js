@@ -99,7 +99,10 @@
     scene: asset('134.png'),
     heroChar: asset('193.png'),
     statPrimary: '124',
-    followerBadge: '20'
+    followerBadge: '20',
+    // 戳一戳后的随机气泡
+    bubbles: ['气泡1.png', '气泡2.png', '气泡3.png', '气泡4.png', '气泡5.png'],
+    bubbleDuration: 1800
   };
 
   global.APP_DATA = {

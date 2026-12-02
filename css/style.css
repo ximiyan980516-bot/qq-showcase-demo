@@ -240,9 +240,29 @@ button { font-family: inherit; }
   transform: translate(-50%, -50%);
 }
 .effect-layer--halfsheet {
-  width: calc(140 * var(--u));
-  height: calc(140 * var(--u));
+  width: calc(112 * var(--u));
+  height: calc(112 * var(--u));
   transform: translate(-50%, -50%);
+}
+
+/* 戳一戳后从人物右侧冒出的随机气泡 */
+.hs-bubble {
+  position: absolute;
+  left: 71.5%;
+  top: 16.4%;
+  height: calc(34 * var(--u));
+  width: auto;
+  max-width: none;
+  opacity: 0;
+  transform: translateY(calc(6 * var(--u))) scale(0.88);
+  transform-origin: 6% 100%;
+  transition: opacity 0.16s ease, transform 0.26s cubic-bezier(0.34, 1.5, 0.64, 1);
+  pointer-events: none;
+  z-index: 6;
+}
+.hs-bubble.is-show {
+  opacity: 1;
+  transform: translateY(0) scale(1);
 }
 
 /* 鞠躬：以脚底为轴向前俯身并微微下压，随后回正 */
