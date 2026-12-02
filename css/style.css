@@ -139,7 +139,11 @@ button { font-family: inherit; }
 }
 .card-char { transform-origin: bottom center; }
 /* 鞠躬 APNG 的画布比例与卡片人物位不同，按底部居中内缩，避免拉伸 */
-.card-char.is-bowing { object-fit: contain; object-position: bottom center; }
+.card-char.is-bowing {
+  object-fit: contain;
+  object-position: bottom center;
+  transform: translateY(calc(10 * var(--u)));
+}
 .card-shadow { background: rgba(0, 0, 0, 0.08); border-radius: 999px; }
 .card-open { position: absolute; inset: 0; z-index: 1; border: 0; background: none; cursor: pointer; }
 .card-open:focus-visible { outline-offset: -3px; }
