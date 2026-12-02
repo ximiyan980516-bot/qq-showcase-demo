@@ -210,7 +210,9 @@
         character.className = 'sc-character sc-character--bow char-media';
         character.alt = '';
         character.src = DATA.showcase.bowCharacter.idle;
-        scGrid.appendChild(placeLayer(character, piece.slice(1), 428, 838));
+        // 与柜体图层一致：设计稿坐标以整屏（含 88px 顶栏）为原点，需减去顶栏高度
+        var b = piece.slice(1);
+        scGrid.appendChild(placeLayer(character, [b[0], b[1] - 88, b[2], b[3]], 428, 838));
       } else {
         character = addCabinetLayer(scGrid, 'sc-character char-media', piece.slice(1), piece[0] + '.png');
       }

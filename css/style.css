@@ -240,13 +240,16 @@ button { font-family: inherit; }
   transform: translate(-50%, -50%);
 }
 
+/* 鞠躬：以脚底为轴向前俯身并微微下压，随后回正 */
 @keyframes bowDipCentered {
-  0% { transform: scale(1) rotate(0deg); }
-  28% { transform: scale(0.96) rotate(5deg) translateY(2%); }
-  58% { transform: scale(1.02) rotate(-2deg); }
-  100% { transform: scale(1) rotate(0deg); }
+  0% { transform: perspective(340px) rotateX(0deg) translateY(0); }
+  12% { transform: perspective(340px) rotateX(5deg) translateY(-1.5%); }
+  38% { transform: perspective(340px) rotateX(-34deg) translateY(4.5%); }
+  58% { transform: perspective(340px) rotateX(-34deg) translateY(4.5%); }
+  78% { transform: perspective(340px) rotateX(4deg) translateY(-1%); }
+  100% { transform: perspective(340px) rotateX(0deg) translateY(0); }
 }
-.card-char.anim-bow, .sc-character.anim-bow { animation: bowDipCentered 0.75s ease; }
+.card-char.anim-bow, .sc-character.anim-bow { animation: bowDipCentered 1.1s cubic-bezier(0.36, 0.1, 0.24, 1); }
 
 /* ===================== 页面二：他人展柜 ===================== */
 
