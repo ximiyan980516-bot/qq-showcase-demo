@@ -142,7 +142,6 @@ button { font-family: inherit; }
 .card-char.is-bowing {
   object-fit: contain;
   object-position: bottom center;
-  transform: translateY(calc(10 * var(--u)));
 }
 .card-shadow { background: rgba(0, 0, 0, 0.08); border-radius: 999px; }
 .card-open { position: absolute; inset: 0; z-index: 1; border: 0; background: none; cursor: pointer; }

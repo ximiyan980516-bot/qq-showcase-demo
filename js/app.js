@@ -44,7 +44,7 @@
 
   function imageLayer(file, className) {
     var image = document.createElement('img');
-    image.src = DATA.asset(file);
+    if (file) image.src = DATA.asset(file);
     image.className = className;
     image.alt = '';
     return image;
@@ -72,7 +72,9 @@
         shadow.className = 'card-shadow';
         visual.insertBefore(placeLayer(shadow, card.shadow, 198, 264), badge);
       }
-      var character = imageLayer(card.character[0] + '.png', 'card-char char-media');
+      var isBowIdle = card.useBowIdle;
+      var character = imageLayer(isBowIdle ? null : card.character[0] + '.png', 'card-char char-media');
+      if (isBowIdle) character.src = DATA.showcase.bowCharacter.idle;
       character.dataset.idleSrc = character.src;
       visual.insertBefore(placeLayer(character, card.character.slice(1), 198, 264), badge);
 
