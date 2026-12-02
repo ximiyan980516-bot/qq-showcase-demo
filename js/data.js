@@ -79,7 +79,7 @@
     bowCharacter: {
       idle: '人物_站立.png',
       bow: '人物_鞠躬一次.png',
-      bowDuration: 3400
+      bowDuration: 4200
     },
     lights: [
       [41, 86, 143, 357], [42, 95, 143, 338], [43, 172.94, 119, 184],
