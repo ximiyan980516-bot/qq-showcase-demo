@@ -20,8 +20,11 @@
     if (!supportsVibrate) return false;
     try {
       // 必须在用户手势的同步调用栈里触发，放到异步回调中部分浏览器会静默失败
-      return navigator.vibrate(pattern);
+      // 返回 false 通常意味着没有用户激活、页面不可见，或系统关闭了触感反馈
+      vibrate.lastResult = navigator.vibrate(pattern);
+      return vibrate.lastResult;
     } catch (err) {
+      vibrate.lastResult = false;
       return false;
     }
   }
@@ -78,16 +81,17 @@
   function triggerLike(effectLayerEl, charEl) {
     playEffect(effectLayerEl, DATA.EFFECTS.like, DATA.EFFECTS.likeDuration);
     react(charEl);
-    vibrate(15);
+    vibrate(35);
   }
 
   function triggerPoke(effectLayerEl) {
     playEffect(effectLayerEl, DATA.EFFECTS.poke, DATA.EFFECTS.pokeDuration);
-    vibrate([10, 25, 10]);
+    vibrate([30, 60, 30]);
   }
 
   global.Interactions = {
     canVibrate: supportsVibrate,
+    vibrateTest: function () { return vibrate([40, 80, 40]); },
     vibrate: vibrate,
     playEffect: playEffect,
     react: react,
