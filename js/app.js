@@ -157,6 +157,21 @@
     return element;
   }
 
+  /**
+   * 播放一次鞠躬动画，结束后回到站立帧
+   * APNG 已改为只播放一轮，这里再用定时器兜底，避免个别浏览器忽略循环次数
+   */
+  function replayBow(character) {
+    var cfg = DATA.showcase.bowCharacter;
+    clearTimeout(character.bowTimer);
+    character.classList.add('is-bowing');
+    character.src = cfg.bow + '?t=' + Date.now();
+    character.bowTimer = setTimeout(function () {
+      character.src = cfg.idle;
+      character.classList.remove('is-bowing');
+    }, cfg.bowDuration);
+  }
+
   function renderShowcaseGrid() {
     addCabinetLayer(scCabinet, 'sc-shadow', [-1, 716, 429, 109]);
     addCabinetLayer(scCabinet, 'sc-glass', [14, 104, 400, 702]);
@@ -188,8 +203,19 @@
     });
 
     DATA.showcase.pieces.forEach(function (piece, i) {
-      var character = addCabinetLayer(scGrid, 'sc-character char-media', piece.slice(1), piece[0] + '.png');
+      var animated = piece[0] === 'bow';
+      var character;
+      if (animated) {
+        character = document.createElement('img');
+        character.className = 'sc-character sc-character--bow char-media';
+        character.alt = '';
+        character.src = DATA.showcase.bowCharacter.idle;
+        scGrid.appendChild(placeLayer(character, piece.slice(1), 428, 838));
+      } else {
+        character = addCabinetLayer(scGrid, 'sc-character char-media', piece.slice(1), piece[0] + '.png');
+      }
       character.dataset.characterSlot = 'showcase-' + (i + 1);
+
       var button = scLikeTemplate.content.firstElementChild.cloneNode(true);
       var icon = qs('img', button);
       var layer = qs('[data-effect="like"]', button);
@@ -197,13 +223,30 @@
       scGrid.appendChild(placeLayer(button, [63 + (i % 3) * 138, 318 - 88 + Math.floor(i / 3) * 235, 22, 22], 428, 838));
       button.addEventListener('click', function () {
         icon.src = DATA.asset('58.svg');
-        FX.triggerLike(layer, character);
+        if (animated) {
+          // 该人物自带鞠躬动画：只播特效，不再叠加 CSS 动作
+          FX.triggerLike(layer, null);
+          replayBow(character);
+        } else {
+          FX.triggerLike(layer, character);
+        }
       });
     });
   }
 
+  function preloadBowCharacter() {
+    var cfg = DATA.showcase.bowCharacter;
+    [cfg.idle, cfg.bow].forEach(function (src) {
+      var preload = new Image();
+      preload.src = src;
+    });
+  }
+
   function openShowcase(cardData) {
-    if (!scGrid.childElementCount) renderShowcaseGrid();
+    if (!scGrid.childElementCount) {
+      renderShowcaseGrid();
+      preloadBowCharacter();
+    }
     var ownerName = (cardData && cardData.name) || DATA.showcase.defaultOwnerName;
     qs('#sc-title').textContent = ownerName + '的展柜';
     qs('#sc-pill-owner span').textContent = ownerName;

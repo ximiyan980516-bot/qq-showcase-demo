@@ -234,8 +234,8 @@ button { font-family: inherit; }
   transform: translate(-50%, -50%);
 }
 .effect-layer--halfsheet {
-  width: calc(80 * var(--u));
-  height: calc(80 * var(--u));
+  width: calc(140 * var(--u));
+  height: calc(140 * var(--u));
   transform: translate(-50%, -50%);
 }
 
@@ -310,6 +310,7 @@ button { font-family: inherit; }
 .sc-base-top { background: rgba(255, 255, 255, 0.4); box-shadow: 0 4px 4px rgba(0, 0, 0, 0.12), inset 0 -4px 4px rgba(255, 255, 255, 0.25); }
 .sc-light { opacity: 0.75; }
 .sc-character { transform-origin: bottom center; }
+.sc-character--bow { object-fit: contain; object-position: bottom center; }
 .sc-like {
   z-index: 1;
   display: grid;
