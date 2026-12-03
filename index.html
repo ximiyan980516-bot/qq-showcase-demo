@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 <meta name="apple-mobile-web-app-title" content="穿搭广场" />
 <title>QQ秀 · 穿搭广场 Demo</title>
-<link rel="stylesheet" href="css/style.css?v=20261203-hd" />
+<link rel="stylesheet" href="css/style.css?v=20261203-hs-actions" />
 </head>
 <body>
 <div id="app">
@@ -110,14 +110,17 @@
         <img src="assets/CodeBuddyAssets/121_101251/100.svg" alt="" />
       </div>
       <div class="hs-stats">
-        <div class="hs-stat">
-          <img src="assets/CodeBuddyAssets/121_101251/103.svg" alt="" />
+        <button class="hs-stat" id="hs-like-btn" type="button" aria-label="点赞" aria-pressed="false">
+          <span class="like-anchor">
+            <img class="hs-stat-icon" src="assets/CodeBuddyAssets/121_101251/103.svg" alt="" />
+            <span class="effect-layer effect-layer--like" aria-hidden="true"></span>
+          </span>
           <span id="hs-stat-primary">124</span>
-        </div>
-        <div class="hs-stat">
-          <img src="assets/CodeBuddyAssets/121_101251/104.svg" alt="" />
+        </button>
+        <button class="hs-stat" id="hs-grab-btn" type="button">
+          <img class="hs-stat-icon" src="assets/CodeBuddyAssets/121_101251/104.svg" alt="" />
           <span>抓走</span>
-        </div>
+        </button>
       </div>
 
       <button class="hs-qqshow-pill" type="button">
@@ -169,6 +172,6 @@
 
 <script src="js/data.js?v=20261203-hd5"></script>
 <script src="js/interactions.js?v=20261203-hd"></script>
-<script src="js/app.js?v=20261203-hd"></script>
+<script src="js/app.js?v=20261203-hs-heart"></script>
 </body>
 </html>

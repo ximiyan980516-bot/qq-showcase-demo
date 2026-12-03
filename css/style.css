@@ -560,13 +560,17 @@ button { font-family: inherit; }
   justify-items: center;
   align-content: start;
   gap: calc(2 * var(--u));
-  padding-top: calc(10 * var(--u));
+  padding: calc(10 * var(--u)) 0 0;
+  border: 0;
   border-radius: calc(16 * var(--u));
   background: rgba(255, 255, 255, 0.5);
+  color: inherit;
   font-size: calc(12 * var(--u));
   line-height: calc(17 * var(--u));
+  cursor: pointer;
 }
-.hs-stat img { width: calc(24 * var(--u)); }
+.hs-stat:active { background: rgba(255, 255, 255, 0.72); }
+.hs-stat-icon { width: calc(24 * var(--u)); }
 .hs-qqshow-pill {
   position: absolute;
   left: 50%;

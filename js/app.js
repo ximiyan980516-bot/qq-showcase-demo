@@ -345,8 +345,18 @@
   var hsMask = qs('#halfsheet-mask');
   var hsHandle = qs('#halfsheet-handle');
   var hsStage = qs('#hs-stage');
+  var hsLike = qs('#hs-like-btn');
+  var hsLikeIcon = qs('.hs-stat-icon', hsLike);
+  var hsLikedOwners = new Set();
+  var hsOwnerId;
   var halfsheetInited = false;
   var halfsheetOpener;
+
+  function renderHalfsheetLike() {
+    var liked = hsLikedOwners.has(hsOwnerId);
+    hsLikeIcon.src = liked ? DATA.ICONS.heart : DATA.ICONS.statHeart;
+    hsLike.setAttribute('aria-pressed', String(liked));
+  }
 
   function openHalfsheet(cardData, opener) {
     if (!halfsheetInited) {
@@ -357,6 +367,8 @@
       halfsheetInited = true;
     }
     var nickname = (cardData && cardData.name) || DATA.halfSheet.nickname;
+    hsOwnerId = cardData ? cardData.id.replace(/-b$/, '') : 'default';
+    renderHalfsheetLike();
     qs('#hs-name').textContent = nickname;
     qs('#hs-online-text').textContent = DATA.halfSheet.onlineText;
 
@@ -379,6 +391,15 @@
 
   hsMask.addEventListener('click', closeHalfsheet);
   hsHandle.addEventListener('click', closeHalfsheet);
+  hsLike.addEventListener('click', function () {
+    if (!state.halfsheetOpen) return;
+    hsLikedOwners.add(hsOwnerId);
+    renderHalfsheetLike();
+    FX.triggerLike(qs('.effect-layer', hsLike), null);
+  });
+  qs('#hs-grab-btn').addEventListener('click', function () {
+    if (state.halfsheetOpen) FX.vibrate(35);
+  });
   halfsheet.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') closeHalfsheet();
     if (e.key !== 'Tab') return;
