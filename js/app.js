@@ -179,8 +179,9 @@
   var sqScroll = qs('#sq-scroll');
   var squareScrollTop = 0;
 
-  function addCabinetLayer(parent, shape, bounds, file) {
-    var element = file ? imageLayer(file, shape) : document.createElement('div');
+  function addCabinetLayer(parent, shape, bounds, file, hdFile) {
+    var element = file ? imageLayer(hdFile ? null : file, shape) : document.createElement('div');
+    if (hdFile) setDisplayImage(element, DATA.asset(file), DATA.asset(hdFile));
     element.className = shape;
     parent.appendChild(placeLayer(element, [bounds[0], bounds[1] - 88, bounds[2], bounds[3]], 428, 838));
     return element;
@@ -278,7 +279,8 @@
         var b = piece.slice(1);
         scGrid.appendChild(placeLayer(character, [b[0], b[1] - 88, b[2], b[3]], 428, 838));
       } else {
-        character = addCabinetLayer(scGrid, 'sc-character char-media', piece.slice(1), piece[0] + '.png');
+        character = addCabinetLayer(scGrid, 'sc-character char-media', piece.slice(1),
+          piece[0] + '.png', 'showcase-hd/' + piece[0] + '.webp');
       }
       character.dataset.characterSlot = 'showcase-' + (i + 1);
 
