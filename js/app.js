@@ -50,6 +50,18 @@
     return image;
   }
 
+  function setDisplayImage(image, original, hd, onFallback) {
+    if (hd) {
+      image.onerror = function () {
+        if (image.classList.contains('is-bowing')) return;
+        image.onerror = null;
+        image.src = original;
+        if (onFallback) onFallback(image.src);
+      };
+    }
+    image.src = hd || original;
+  }
+
   function placeLayer(element, bounds, width, height) {
     element.style.left = (bounds[0] / width * 100) + '%';
     element.style.top = (bounds[1] / height * 100) + '%';
@@ -65,16 +77,23 @@
       node.dataset.id = card.id;
       var visual = qs('.card-visual', node);
       var badge = qs('.pieces-badge', node);
-      var scene = imageLayer(card.scene[0] + '.png', 'card-scene char-media');
-      visual.insertBefore(placeLayer(scene, card.scene.slice(1), 198, 264), badge);
+      var scene = imageLayer(null, 'card-scene char-media');
+      var sceneBounds = card.scene.slice(1);
+      placeLayer(scene, card.sceneHdBounds || sceneBounds, 198, 264);
+      setDisplayImage(scene, DATA.asset(card.scene[0] + '.png'), card.sceneHd, function () {
+        placeLayer(scene, sceneBounds, 198, 264);
+      });
+      visual.insertBefore(scene, badge);
       if (card.shadow) {
         var shadow = document.createElement('div');
         shadow.className = 'card-shadow';
         visual.insertBefore(placeLayer(shadow, card.shadow, 198, 264), badge);
       }
-      var isBowIdle = card.useBowIdle;
-      var character = imageLayer(isBowIdle ? null : card.character[0] + '.png', 'card-char char-media');
-      if (isBowIdle) character.src = DATA.showcase.bowCharacter.idle;
+      var character = imageLayer(null, 'card-char char-media');
+      var original = card.useBowIdle ? DATA.showcase.bowCharacter.idle : DATA.asset(card.character[0] + '.png');
+      setDisplayImage(character, original, card.characterHd, function (src) {
+        character.dataset.idleSrc = src;
+      });
       character.dataset.idleSrc = character.src;
       visual.insertBefore(placeLayer(character, card.character.slice(1), 198, 264), badge);
 
@@ -266,7 +285,7 @@
       var button = scLikeTemplate.content.firstElementChild.cloneNode(true);
       var icon = qs('img', button);
       var layer = qs('[data-effect="like"]', button);
-      icon.src = DATA.asset(i === 4 ? '58.svg' : '75.svg');
+      icon.src = DATA.asset('75.svg');
       scGrid.appendChild(placeLayer(button, [63 + (i % 3) * 138, 318 - 88 + Math.floor(i / 3) * 235, 22, 22], 428, 838));
       button.addEventListener('click', function () {
         icon.src = DATA.asset('58.svg');
@@ -298,8 +317,8 @@
     qs('#sc-title').textContent = ownerName + '的展柜';
     qs('#sc-pill-owner span').textContent = ownerName;
     qs('#sc-pill-owner img').src = cardData && cardData.id.split('-')[0] !== 'c2' ? cardData.avatar : DATA.asset('52.svg');
-    qsa('.sc-like img.like-icon', scGrid).forEach(function (icon, i) {
-      icon.src = DATA.asset(i === 4 ? '58.svg' : '75.svg');
+    qsa('.sc-like img.like-icon', scGrid).forEach(function (icon) {
+      icon.src = DATA.asset('75.svg');
     });
     squareScrollTop = sqScroll.scrollTop;
     viewSquare.classList.remove('is-active');
@@ -331,8 +350,8 @@
 
   function openHalfsheet(cardData, opener) {
     if (!halfsheetInited) {
-      qs('#hs-scene-img').src = DATA.halfSheet.scene;
-      qs('#hs-hero-img').src = DATA.halfSheet.heroChar;
+      setDisplayImage(qs('#hs-scene-img'), DATA.halfSheet.scene, DATA.halfSheet.sceneHd);
+      setDisplayImage(qs('#hs-hero-img'), DATA.halfSheet.heroChar, DATA.halfSheet.heroCharHd);
       qs('#hs-stat-primary').textContent = DATA.halfSheet.statPrimary;
       qs('#hs-follow-count').textContent = DATA.halfSheet.followerBadge;
       halfsheetInited = true;

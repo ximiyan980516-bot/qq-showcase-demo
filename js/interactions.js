@@ -17,16 +17,31 @@
   var supportsVibrate = typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function';
 
   function vibrate(pattern) {
-    if (!supportsVibrate) return false;
+    var result = false;
+
+    // 1) QQ 内置浏览器：宿主提供一个原生 JSAPI，比 Web API 更可能生效
     try {
-      // 必须在用户手势的同步调用栈里触发，放到异步回调中部分浏览器会静默失败
-      // 返回 false 通常意味着没有用户激活、页面不可见，或系统关闭了触感反馈
-      vibrate.lastResult = navigator.vibrate(pattern);
-      return vibrate.lastResult;
+      if (global.mqq && global.mqq.device && typeof global.mqq.device.vibrate === 'function') {
+        global.mqq.device.vibrate();
+        result = true;
+      }
     } catch (err) {
-      vibrate.lastResult = false;
-      return false;
+      // 忽略，继续尝试标准 API
     }
+
+    // 2) 标准 Web Vibration API
+    if (supportsVibrate) {
+      try {
+        // 必须在用户手势的同步调用栈里触发，放到异步回调中部分浏览器会静默失败
+        // 返回 false 通常意味着没有用户激活、页面不可见，或系统关闭了触感反馈
+        result = navigator.vibrate(pattern) || result;
+      } catch (err) {
+        result = result || false;
+      }
+    }
+
+    vibrate.lastResult = result;
+    return result;
   }
 
   /**

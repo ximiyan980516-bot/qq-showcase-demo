@@ -169,8 +169,9 @@ button { font-family: inherit; }
 .pieces-chevron { width: calc(10 * var(--u)); height: calc(10 * var(--u)); }
 .pieces-base, .pieces-figure { position: absolute; max-width: none; pointer-events: none; }
 .pieces-base { left: calc(-7 * var(--u)); top: calc(16 * var(--u)); width: calc(21 * var(--u)); }
-.pieces-figure { left: calc(-12 * var(--u)); top: calc(-15.77 * var(--u)); width: calc(37 * var(--u)); }
-.pieces-badge--alternate .pieces-figure { left: calc(-15.29 * var(--u)); top: calc(-13.92 * var(--u)); width: calc(36.68 * var(--u)); }
+/* 小人的脚底在素材画布的 x ≈ 19，底座中线在按钮左沿右侧约 3u。 */
+.pieces-figure { left: calc(-16 * var(--u)); top: calc(-15.77 * var(--u)); width: calc(37 * var(--u)); }
+.pieces-badge--alternate .pieces-figure { top: calc(-13.92 * var(--u)); width: calc(36.68 * var(--u)); }
 .pieces-badge--alternate .pieces-base { width: calc(20.06 * var(--u)); }
 
 .card-info {
@@ -240,8 +241,8 @@ button { font-family: inherit; }
   transform: translate(-50%, -50%);
 }
 .effect-layer--halfsheet {
-  width: calc(112 * var(--u));
-  height: calc(112 * var(--u));
+  width: calc(96 * var(--u));
+  height: calc(96 * var(--u));
   transform: translate(-50%, -50%);
 }
 

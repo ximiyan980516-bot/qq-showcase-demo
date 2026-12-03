@@ -14,6 +14,10 @@
     return ASSET_ROOT + name;
   }
 
+  function displayAsset(name) {
+    return asset('display-3x/' + name + '.webp');
+  }
+
   // 点赞 / 戳一戳 APNG 特效资源（已验证为标准多帧 APNG，可用 <img> 原生播放）
   var EFFECTS = {
     like: 'apng资源/点赞效果-原地输出_00000_iSpt.png',
@@ -40,14 +44,16 @@
   // ---------------------------------------------------------------------
   var squareCardsBase = [
     // 第一张卡片直接使用鞠躬动画的第一帧作为静态形象，点击后播放动画再回到该静态帧
-    ['c1', '高能泡泡', '153.svg', '刚刚更新', [179, 163], [150, -25, -34, 248, 378], ['bowIdle', -16.2, -11.8, 210.8, 257.2], null, 'bowIdle'],
+    ['c1', '高能泡泡', '153.svg', '刚刚更新', [179, 163], [150, -25, -34, 248, 378], ['bowIdle', 6.73, -18, 193.94, 236.62], null, 'bowIdle'],
     ['c4', 'COCO', '154.svg', '3小时前更新', [181, 165], [198, -135, -32, 464, 380], [204, 0, 27, 197, 197], [66.90, 213.99, 75.32, 10.01]],
-    ['c2', '咕噜杏仁', '8.svg', '昨天更新', [180, 164], [132, -13, -6, 217, 331], [192, 32.08, 36.73, 126.07, 189.10], [62.79, 213.68, 69.52, 9.24]],
+    ['c2', '咕噜杏仁', '8.svg', '昨天更新', [180, 164], [134, -13, -6, 217, 331], [193, 32.08, 36.73, 126.07, 189.10], [62.79, 213.68, 69.52, 9.24]],
     ['c5', '海底星明', '155.svg', '昨天更新', [182, 166], [203, -8, 0, 214, 328], [207, 50.37, 32.10, 98.89, 197.59], [66.10, 214.95, 70.29, 9.34]],
     ['c3', '吹泡泡的爆米花', '173.png', '刚刚更新', [189, 178, 'png'], [200, -99, -20, 396, 324], [145, 40, 12, 119, 212]],
     ['c6', '海底星明', '173.png', '昨天更新', [189, 178, 'png'], [133, -129.43, -34, 457.43, 389], [197, 42.23, 28.69, 113.54, 201.85]]
   ].map(function (row) {
     var badgeExtension = row[4][2] || 'svg';
+    var sourceArt = row[0] !== 'c2' ? 'source-art/' + row[0] : null;
+    var useBowIdle = row[8] === 'bowIdle';
     return {
       id: row[0], name: row[1], avatar: asset(row[2]), updateText: row[3],
       updateActive: row[3] !== '昨天更新', likeCount: 1250, pieces: 12,
@@ -55,8 +61,11 @@
       badgeBase: asset(row[4][1] + '.' + badgeExtension),
       badgeAlternate: badgeExtension === 'png',
       scene: row[5], character: row[6], shadow: row[7],
-      useBowIdle: row[8] === 'bowIdle',
-      liked: row[0] === 'c1'
+      sceneHd: sourceArt ? asset(sourceArt + '-background.webp') : displayAsset(row[5][0]),
+      sceneHdBounds: sourceArt ? [0, 0, 198, 264] : null,
+      characterHd: sourceArt && !useBowIdle ? asset(sourceArt + '-character.webp') : displayAsset(row[6][0]),
+      useBowIdle: useBowIdle,
+      liked: false
     };
   });
 
@@ -97,7 +106,9 @@
     nickname: '咕噜杏仁',
     onlineText: '5G在线',
     scene: asset('134.png'),
+    sceneHd: displayAsset('134-half'),
     heroChar: asset('193.png'),
+    heroCharHd: displayAsset('193-half'),
     statPrimary: '124',
     followerBadge: '20',
     // 戳一戳后的随机气泡

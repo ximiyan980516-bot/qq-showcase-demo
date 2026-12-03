@@ -33,53 +33,76 @@
 </head>
 <body>
   <h1>震动能力自检</h1>
-  <p class="sub">在手机浏览器打开本页，先看上方检测结果，再点按钮测试。</p>
+  <p class="sub">先点「Web 震动 400ms」，以手机实际震感为准。可在同一台手机上用 Chrome 打开同一链接做对比。</p>
 
   <dl>
-    <dt>是否存在 navigator.vibrate</dt>
+    <dt>标准 Web 接口（navigator.vibrate）</dt>
     <dd id="api">检测中…</dd>
-    <dt>是否安全上下文（HTTPS）</dt>
+    <dt>QQ 宿主接口（mqq.device.vibrate）</dt>
+    <dd id="mqq">检测中…</dd>
+    <dt>是否为安全上下文</dt>
     <dd id="secure">检测中…</dd>
     <dt>User Agent</dt>
     <dd id="ua" style="font-weight:400;font-size:12px;">—</dd>
   </dl>
 
-  <button id="btn-short">测试轻微震动 50ms</button>
-  <button id="btn-long">测试明显震动 400ms</button>
-  <button id="btn-pattern">测试节奏震动（滴滴滴）</button>
+  <button id="btn-long" type="button">测试 Web 震动 400ms</button>
+  <button id="btn-short" type="button">测试 Web 震动 50ms</button>
+  <button id="btn-pattern" type="button">测试 Web 节奏震动</button>
+  <button id="btn-mqq" type="button">单独测试 QQ 宿主接口</button>
 
-  <div id="log">点击上面的按钮，这里会显示调用结果。</div>
+  <div id="log" role="status">点击按钮后，这里会显示对应接口的调用结果。</div>
 
   <script>
     (function () {
-      var hasApi = typeof navigator.vibrate === 'function';
-      document.getElementById('api').textContent = hasApi ? '支持' : '不支持（此浏览器无此接口）';
-      document.getElementById('api').className = hasApi ? 'ok' : 'no';
+      function hasMqqVibrate() {
+        return !!(window.mqq && window.mqq.device && typeof window.mqq.device.vibrate === 'function');
+      }
+
+      function showAvailability(id, exists) {
+        var el = document.getElementById(id);
+        el.textContent = exists ? '接口存在（不代表实际震动）' : '当前页面未检测到接口';
+        el.className = exists ? 'ok' : 'no';
+      }
+
+      showAvailability('api', typeof navigator.vibrate === 'function');
+      showAvailability('mqq', hasMqqVibrate());
       document.getElementById('secure').textContent = window.isSecureContext ? '是' : '否';
       document.getElementById('secure').className = window.isSecureContext ? 'ok' : 'no';
       document.getElementById('ua').textContent = navigator.userAgent;
 
       var log = document.getElementById('log');
-      function run(pattern, label) {
-        if (!hasApi) {
-          log.textContent = '调用失败：当前浏览器不支持 navigator.vibrate。\n如果是微信/QQ 内置浏览器或国产浏览器，通常没有该接口，需用 Chrome 打开。';
-          return;
-        }
-        var result;
+      function runWeb(pattern, label) {
+        var exists = typeof navigator.vibrate === 'function';
+        showAvailability('api', exists);
         try {
-          result = navigator.vibrate(pattern);
+          log.textContent = exists
+            ? label + '：navigator.vibrate 返回 ' + navigator.vibrate(pattern) + '\n返回 true 也不能证明手机实际震动。'
+            : '当前页面没有 navigator.vibrate，无法走标准 Web 震动。';
         } catch (e) {
-          log.textContent = '调用异常：' + e;
-          return;
+          log.textContent = 'navigator.vibrate 调用异常：' + e;
         }
-        log.textContent = label + ' → 接口返回 ' + result +
-          (result ? '\n已受理：若仍无震动，请检查系统「声音与振动 → 触感反馈」是否开启，以及浏览器是否有振动权限。'
-                  : '\n被拒绝：通常是页面未获得用户交互、或系统/浏览器禁用了振动。');
       }
 
-      document.getElementById('btn-short').addEventListener('click', function () { run(50, '50ms'); });
-      document.getElementById('btn-long').addEventListener('click', function () { run(400, '400ms'); });
-      document.getElementById('btn-pattern').addEventListener('click', function () { run([80, 60, 80, 60, 80], '节奏'); });
+      function runMqq() {
+        try {
+          var exists = hasMqqVibrate();
+          showAvailability('mqq', exists);
+          if (!exists) {
+            log.textContent = '当前页面没有 mqq.device.vibrate。独立版 QQ 浏览器不一定提供这个宿主接口。';
+            return;
+          }
+          window.mqq.device.vibrate();
+          log.textContent = 'mqq.device.vibrate 已调用；是否真的震动，以手机实际震感为准。';
+        } catch (e) {
+          log.textContent = 'mqq.device.vibrate 调用异常：' + e;
+        }
+      }
+
+      document.getElementById('btn-short').addEventListener('click', function () { runWeb(50, 'Web 50ms'); });
+      document.getElementById('btn-long').addEventListener('click', function () { runWeb(400, 'Web 400ms'); });
+      document.getElementById('btn-pattern').addEventListener('click', function () { runWeb([80, 60, 80, 60, 80], 'Web 节奏'); });
+      document.getElementById('btn-mqq').addEventListener('click', runMqq);
     })();
   </script>
 </body>
