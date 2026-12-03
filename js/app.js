@@ -351,6 +351,56 @@
   var hsOwnerId;
   var halfsheetInited = false;
   var halfsheetOpener;
+  var hsReduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var hsShyAsset;
+  var hsShyPlayback;
+  var hsShyRun = 0;
+
+  function preloadHalfsheetShy() {
+    if (!hsShyAsset) {
+      hsShyAsset = fetch(DATA.halfSheet.shyChar).then(function (response) {
+        if (!response.ok) throw new Error('无法加载害羞动画');
+        return response.blob();
+      }).catch(function () {
+        hsShyAsset = null;
+        return null;
+      });
+    }
+    return hsShyAsset;
+  }
+
+  function stopHalfsheetShy() {
+    hsShyRun++;
+    if (!hsShyPlayback) return;
+    clearTimeout(hsShyPlayback.timer);
+    hsShyPlayback.image.remove();
+    URL.revokeObjectURL(hsShyPlayback.url);
+    hsShyPlayback = null;
+    hsStage.classList.remove('is-shy');
+  }
+
+  function playHalfsheetShy() {
+    if (hsReduceMotion.matches) return;
+    stopHalfsheetShy();
+    var run = hsShyRun;
+    preloadHalfsheetShy().then(function (blob) {
+      if (!blob || run !== hsShyRun || !state.halfsheetOpen) return;
+      var image = new Image();
+      image.className = 'hs-hero-img hs-shy-img';
+      image.alt = '';
+      var playback = hsShyPlayback = { image: image, url: URL.createObjectURL(blob) };
+      image.onload = function () {
+        if (hsShyPlayback !== playback) return;
+        hsStage.appendChild(image);
+        hsStage.classList.add('is-shy');
+        playback.timer = setTimeout(stopHalfsheetShy, DATA.halfSheet.shyDuration);
+      };
+      image.onerror = function () {
+        if (hsShyPlayback === playback) stopHalfsheetShy();
+      };
+      image.src = playback.url;
+    });
+  }
 
   function renderHalfsheetLike() {
     var liked = hsLikedOwners.has(hsOwnerId);
@@ -361,7 +411,7 @@
   function openHalfsheet(cardData, opener) {
     if (!halfsheetInited) {
       setDisplayImage(qs('#hs-scene-img'), DATA.halfSheet.scene, DATA.halfSheet.sceneHd);
-      setDisplayImage(qs('#hs-hero-img'), DATA.halfSheet.heroChar, DATA.halfSheet.heroCharHd);
+      qs('#hs-hero-img').src = DATA.halfSheet.heroChar;
       qs('#hs-stat-primary').textContent = DATA.halfSheet.statPrimary;
       qs('#hs-follow-count').textContent = DATA.halfSheet.followerBadge;
       halfsheetInited = true;
@@ -377,11 +427,13 @@
     halfsheet.classList.add('is-open');
     halfsheet.setAttribute('aria-hidden', 'false');
     hsHandle.focus({ preventScroll: true });
+    if (!hsReduceMotion.matches) preloadHalfsheetShy();
   }
 
   function closeHalfsheet() {
     if (!state.halfsheetOpen) return;
     state.halfsheetOpen = false;
+    stopHalfsheetShy();
     if (halfsheetOpener) halfsheetOpener.focus({ preventScroll: true });
     halfsheet.classList.remove('is-open');
     halfsheet.setAttribute('aria-hidden', 'true');
@@ -485,6 +537,7 @@
       layer.style.top = (y - scene.top) + 'px';
       FX.triggerPoke(layer);
       showRandomBubble();
+      playHalfsheetShy();
     });
   })();
 

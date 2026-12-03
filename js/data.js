@@ -107,8 +107,9 @@
     onlineText: '5G在线',
     scene: asset('134.png'),
     sceneHd: displayAsset('134-half'),
-    heroChar: asset('193.png'),
-    heroCharHd: displayAsset('193-half'),
+    heroChar: 'apng资源/人物害羞首帧.png',
+    shyChar: 'apng资源/人物害羞一次.png',
+    shyDuration: 2834,
     statPrimary: '124',
     followerBadge: '20',
     // 戳一戳后的随机气泡
