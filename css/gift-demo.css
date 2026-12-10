@@ -391,6 +391,7 @@ img { display: block; max-width: 100%; }
   body { display: flex; flex-direction: column; background: #fffbf2; }
   .phone { order: 0; flex-shrink: 0; height: min(926px, 100dvh); border-radius: 0; box-shadow: none; }
   .demo-controls { order: 1; flex-shrink: 0; background: #edeff3; }
+  .checkout-sheet.keyboard-open .editor-actions { display: none; }
 }
 @media (max-width: 390px) {
   .category-tabs { gap: clamp(20px, 7vw, 32px); padding: 0 20px; }
