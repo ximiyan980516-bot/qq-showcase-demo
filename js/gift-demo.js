@@ -159,14 +159,17 @@
     if (!underlay.hidden) {
       var sheetBounds = checkoutSheet.getBoundingClientRect();
       var layerBounds = $('checkout-layer').getBoundingClientRect();
-      underlay.style.top = (sheetBounds.top - layerBounds.top) + 'px';
-      underlay.style.height = sheetBounds.height + 'px';
+      var expansion = state.scheme === 'A1' ? Math.min(44, sheetBounds.top - layerBounds.top) : 0;
+      underlay.style.top = (sheetBounds.top - layerBounds.top - expansion) + 'px';
+      underlay.style.height = (sheetBounds.height + expansion) + 'px';
       underlay.style.bottom = 'auto';
       var snapshot = checkoutSheet.cloneNode(true);
       snapshot.removeAttribute('id');
       snapshot.removeAttribute('role');
       snapshot.removeAttribute('aria-modal');
       snapshot.removeAttribute('tabindex');
+      snapshot.setAttribute('aria-hidden', 'true');
+      snapshot.querySelector('.gift-list-heading h3').textContent = '礼物清单';
       snapshot.querySelector('#close-checkout').remove();
       snapshot.querySelectorAll('[id]').forEach(function (node) { node.removeAttribute('id'); });
       snapshot.querySelectorAll('label[for]').forEach(function (node) { node.removeAttribute('for'); });
@@ -272,6 +275,7 @@
     $('flying-gifts').replaceChildren();
     $('receive-flying-gifts').replaceChildren();
     $('receive-scene').hidden = true;
+    $('receive-stage-title').hidden = true;
     $('pack-top-card').hidden = true;
     return motionId;
   }
@@ -312,6 +316,7 @@
       note.append(title, from);
       content.replaceChildren(note);
     });
+    document.querySelectorAll('.pack-tag-to').forEach(function (tag) { tag.textContent = '给 ' + transaction.friend.name; });
   }
 
   function boxMouth(scene, container) {
@@ -421,6 +426,79 @@
     await runPacking(token, transaction);
   }
 
+  async function finishWrapping(scene, screen, token, transaction) {
+    var title = $('pack-title');
+    scene.querySelector('.pack-tag-to').textContent = '给 ' + transaction.friend.name;
+    screen.dataset.stage = 'ribbon';
+    title.textContent = '为你的礼物系上丝带';
+    animate(scene.querySelector('.pack-wrap-back'), [{ opacity: 0 }, { opacity: 1 }], 100);
+    var ribbonJobs = [animate(scene.querySelector('.pack-wrap-back .pack-ribbon-path'), [
+      { strokeDashoffset: '1' }, { strokeDashoffset: '0' }
+    ], 420, 'cubic-bezier(.4,0,.2,1)')];
+    scene.querySelectorAll('.pack-ribbon-run').forEach(function (ribbon, index) {
+      ribbonJobs.push(animate(ribbon, [
+        { transform: 'perspective(600px) translateY(-12px) rotateY(' + (index ? -24 : 24) + 'deg)' },
+        { transform: 'perspective(600px) translateY(0) rotateY(0deg)' }
+      ], 430, 'cubic-bezier(.16,1,.3,1)', 120 + index * 120));
+      ribbon.querySelectorAll('.pack-ribbon-path').forEach(function (path) {
+        ribbonJobs.push(animate(path, [{ strokeDashoffset: '1' }, { strokeDashoffset: '0' }], 430, 'cubic-bezier(.4,0,.2,1)', 100 + index * 120));
+      });
+    });
+    if (!(await Promise.all(ribbonJobs)).every(Boolean) || token !== motionId) return false;
+
+    screen.dataset.stage = 'seal';
+    title.textContent = '封好礼盒，收紧丝带';
+    var sealJobs = [
+      animate(scene.querySelector('.gift-box-art'), [{ opacity: 1 }, { opacity: 0 }], 240, 'ease-in-out'),
+      animate(scene.querySelector('.pack-wrap-back'), [{ opacity: 1 }, { opacity: 0 }], 160),
+      animate(scene.querySelector('.pack-closed-box'), [{ opacity: 0 }, { opacity: 1 }], 240, 'ease-in-out'),
+      animate(scene.querySelector('.pack-ribbon-top'), [
+        { opacity: 0, transform: 'perspective(600px) translateY(-18px) rotateX(-35deg)' },
+        { opacity: 1, transform: 'perspective(600px) translateY(0) rotateX(0deg)' }
+      ], 260, 'cubic-bezier(.16,1,.3,1)', 120),
+      animate(scene.querySelector('.pack-bow'), [
+        { opacity: 0, transform: 'perspective(600px) translateY(-20px) rotateX(32deg) scale(.4)' },
+        { offset: .7, opacity: 1, transform: 'perspective(600px) translateY(-2px) rotateX(12deg) scale(1.1)' },
+        { opacity: 1, transform: 'perspective(600px) translateY(0) rotateX(18deg) scale(1)' }
+      ], 340, 'cubic-bezier(.16,1,.3,1)', 120),
+      animate(scene.querySelector('.pack-seal'), [
+        { opacity: 0, transform: 'perspective(600px) translateZ(45px) scale(1.5) rotate(-18deg)' },
+        { offset: .7, opacity: 1, transform: 'perspective(600px) translateZ(0) scale(.9) rotate(0deg)' },
+        { opacity: 1, transform: 'perspective(600px) translateZ(0) scale(1) rotate(0deg)' }
+      ], 230, 'cubic-bezier(.22,.8,.24,1)', 220)
+    ];
+    scene.querySelectorAll('.pack-lid-face, .pack-lid-edge').forEach(function (lid) {
+      sealJobs.push(animate(lid, [
+        { transform: 'perspective(600px) translateY(-22px) rotateX(-58deg)' },
+        { offset: .78, transform: 'perspective(600px) translateY(1px) rotateX(3deg)' },
+        { transform: 'perspective(600px) translateY(0) rotateX(0deg)' }
+      ], 300, 'cubic-bezier(.22,.8,.24,1)'));
+    });
+    scene.querySelectorAll('.pack-bow-loop').forEach(function (loop, index) {
+      sealJobs.push(animate(loop, [
+        { transform: 'perspective(300px) rotateY(' + (index ? 68 : -68) + 'deg) scale(.5)' },
+        { transform: 'perspective(300px) rotateY(0deg) scale(1)' }
+      ], 280, 'cubic-bezier(.16,1,.3,1)', 170));
+    });
+    if (!(await Promise.all(sealJobs)).every(Boolean) || token !== motionId) return false;
+
+    screen.dataset.stage = 'tag';
+    title.textContent = '挂上专属标签';
+    var tagResults = await Promise.all([
+      animate(scene.querySelector('.pack-string-path'), [{ strokeDashoffset: '1' }, { strokeDashoffset: '0' }], 200, 'ease-in-out'),
+      animate(scene.querySelector('.pack-tag-paper'), [
+        { opacity: 0, transform: 'perspective(500px) translate(14px,-18px) rotateY(-48deg) rotateZ(-20deg)' },
+        { offset: .4, opacity: 1, transform: 'perspective(500px) translate(0,3px) rotateY(12deg) rotateZ(15deg)' },
+        { offset: .72, opacity: 1, transform: 'perspective(500px) translate(0,0) rotateY(-8deg) rotateZ(-7deg)' },
+        { opacity: 1, transform: 'perspective(500px) translate(0,0) rotateY(-12deg) rotateZ(5deg)' }
+      ], 420, 'ease-out', 70)
+    ]);
+    if (!tagResults.every(Boolean) || token !== motionId) return false;
+    title.textContent = '礼物打包好啦';
+    burstConfetti(32);
+    return await delay(100) && token === motionId;
+  }
+
   async function runPacking(token, transaction) {
     var screen = $('pack-screen');
     var scene = $('pack-scene');
@@ -456,8 +534,7 @@
     }));
     if (token !== motionId) return;
     screen.dataset.stage = 'impact';
-    $('pack-title').textContent = '礼物打包好啦';
-    burstConfetti(32);
+    $('pack-title').textContent = '礼物已入盒，开始包装';
     await animate(scene.querySelector('.morph-box'), [
       { transform: 'scale(1)' },
       { offset: .36, transform: 'scale(1.09,.94)' },
@@ -465,6 +542,7 @@
       { transform: 'scale(1)' }
     ], 180, 'cubic-bezier(.22,.8,.24,1)');
     if (token !== motionId) return;
+    if (!await finishWrapping(scene, screen, token, transaction) || token !== motionId) return;
     screen.dataset.stage = 'morph';
     animate($('pack-title'), [{ opacity: 1, transform: 'translateY(0)' }, { opacity: 0, transform: 'translateY(-10px)' }], 180);
     if (!await morphGift(scene, $('pack-top-card'), true, true) || token !== motionId) return;
@@ -554,6 +632,110 @@
     if (!fromHistory) history.pushState({ giftDemo: 'receive' }, '');
   }
 
+  function initReceiveBox() {
+    var box = $('pack-scene').querySelector('.morph-box').cloneNode(true);
+    var ids = {};
+    box.querySelectorAll('[id]').forEach(function (node) {
+      ids[node.id] = node.id.replace(/^pack-/, 'receive-');
+      node.id = ids[node.id];
+    });
+    box.querySelectorAll('*').forEach(function (node) {
+      Array.from(node.attributes).forEach(function (attribute) {
+        var value = attribute.value;
+        Object.keys(ids).forEach(function (id) {
+          value = value.replace('url(#' + id + ')', 'url(#' + ids[id] + ')');
+          if (value === '#' + id) value = '#' + ids[id];
+        });
+        if (value !== attribute.value) node.setAttribute(attribute.name, value);
+      });
+    });
+    box.style.setProperty('--ribbon-satin', "url('#receive-satin')");
+    $('receive-scene').querySelector('.morph-box').replaceWith(box);
+  }
+
+  async function releaseWrapping(scene, dialog, token) {
+    var title = $('receive-stage-title');
+    dialog.dataset.phase = 'untag';
+    title.textContent = '取下专属标签';
+    var untagResults = await Promise.all([
+      animate(scene.querySelector('.pack-tag-paper'), [
+        { opacity: 1, transform: 'perspective(500px) rotateY(-12deg) rotateZ(5deg)' },
+        { offset: .45, opacity: 1, transform: 'perspective(500px) translate(7px,-8px) rotateY(28deg) rotateZ(-12deg)' },
+        { opacity: 0, transform: 'perspective(500px) translate(34px,-35px) rotateY(58deg) rotateZ(-25deg)' }
+      ], 330, 'cubic-bezier(.4,0,.2,1)'),
+      animate(scene.querySelector('.pack-string-path'), [{ strokeDashoffset: '0' }, { strokeDashoffset: '1' }], 230, 'ease-in-out', 70),
+      animate(scene.querySelector('.pack-seal'), [
+        { opacity: 1, transform: 'perspective(500px) translate(0,0) rotateY(0deg)' },
+        { opacity: 0, transform: 'perspective(500px) translate(-20px,-16px) rotateY(-65deg) rotateZ(-18deg)' }
+      ], 290, 'cubic-bezier(.4,0,.2,1)', 100)
+    ]);
+    if (!untagResults.every(Boolean) || token !== motionId || state.modal !== 'receive') return false;
+
+    dialog.dataset.phase = 'untie';
+    title.textContent = '轻轻解开蝴蝶结';
+    var bowJobs = [animate(scene.querySelector('.pack-bow'), [
+      { opacity: 1, transform: 'perspective(600px) rotateX(18deg) scale(1)' },
+      { offset: .45, opacity: 1, transform: 'perspective(600px) translateY(-4px) rotateX(32deg) scale(1.16,.72)' },
+      { opacity: 0, transform: 'perspective(600px) translateY(-18px) rotateX(54deg) scale(.78,.3)' }
+    ], 480, 'cubic-bezier(.4,0,.2,1)')];
+    scene.querySelectorAll('.pack-bow-loop').forEach(function (loop, index) {
+      bowJobs.push(animate(loop, [
+        { transform: 'perspective(300px) rotateY(0deg) scaleX(1)' },
+        { offset: .42, transform: 'perspective(300px) rotateY(' + (index ? 24 : -24) + 'deg) scaleX(1.08)' },
+        { transform: 'perspective(300px) rotateY(' + (index ? 78 : -78) + 'deg) scaleX(.12)' }
+      ], 430, 'cubic-bezier(.4,0,.2,1)'));
+    });
+    scene.querySelectorAll('.pack-bow-tail').forEach(function (tail, index) {
+      bowJobs.push(animate(tail, [
+        { transform: 'translate(0,0) rotate(0deg)' },
+        { transform: 'translate(' + (index ? 14 : -14) + 'px,8px) rotate(' + (index ? -28 : 28) + 'deg)' }
+      ], 350, 'ease-in-out', 80));
+    });
+    if (!(await Promise.all(bowJobs)).every(Boolean) || token !== motionId || state.modal !== 'receive') return false;
+
+    dialog.dataset.phase = 'unribbon';
+    title.textContent = '丝带松开，惊喜将揭晓';
+    var ribbonJobs = [
+      animate(scene.querySelector('.pack-ribbon-top'), [
+        { opacity: 1, transform: 'perspective(600px) translate(0,0) rotateY(0deg)' },
+        { offset: .38, opacity: 1, transform: 'perspective(600px) translate(12px,-14px) rotateY(-24deg) rotateZ(8deg)' },
+        { opacity: 0, transform: 'perspective(600px) translate(66px,-58px) rotateY(-58deg) rotateZ(24deg)' }
+      ], 580, 'cubic-bezier(.4,0,.2,1)'),
+      animate(scene.querySelector('.pack-wrap-back'), [
+        { opacity: 0, transform: 'translateY(0)' },
+        { offset: .3, opacity: 1, transform: 'translateY(-7px)' },
+        { opacity: 0, transform: 'translateY(-32px)' }
+      ], 440, 'ease-in-out', 100),
+      animate(scene.querySelector('.pack-wrap-back .pack-ribbon-path'), [{ strokeDashoffset: '0' }, { strokeDashoffset: '-1' }], 440, 'ease-in-out', 100)
+    ];
+    scene.querySelectorAll('.pack-ribbon-run').forEach(function (ribbon, index) {
+      var direction = index ? -1 : 1;
+      ribbonJobs.push(animate(ribbon, [
+        { opacity: 1, transform: 'perspective(600px) translate(0,0) rotateY(0deg)' },
+        { offset: .35, opacity: 1, transform: 'perspective(600px) translate(' + (direction * 12) + 'px,-8px) rotateY(' + (direction * 22) + 'deg)' },
+        { opacity: 0, transform: 'perspective(600px) translate(' + (direction * 60) + 'px,-44px) rotateY(' + (direction * 60) + 'deg) rotateZ(' + (direction * 18) + 'deg)' }
+      ], 520, 'cubic-bezier(.4,0,.2,1)', index * 70));
+      ribbon.querySelectorAll('.pack-ribbon-path').forEach(function (path) {
+        ribbonJobs.push(animate(path, [{ strokeDashoffset: '0' }, { strokeDashoffset: '-1' }], 500, 'cubic-bezier(.4,0,.2,1)', index * 70));
+      });
+    });
+    if (!(await Promise.all(ribbonJobs)).every(Boolean) || token !== motionId || state.modal !== 'receive') return false;
+
+    dialog.dataset.phase = 'unlid';
+    title.textContent = '打开礼盒';
+    var lidJobs = [
+      animate(scene.querySelector('.pack-closed-box'), [{ opacity: 1 }, { opacity: 0 }], 280, 'ease-in-out', 80),
+      animate(scene.querySelector('.gift-box-art'), [{ opacity: 0 }, { opacity: 1 }], 320, 'ease-in-out', 40)
+    ];
+    scene.querySelectorAll('.pack-lid-face, .pack-lid-edge').forEach(function (lid) {
+      lidJobs.push(animate(lid, [
+        { transform: 'perspective(600px) translateY(0) rotateX(0deg)' },
+        { transform: 'perspective(600px) translateY(-24px) rotateX(-65deg)' }
+      ], 360, 'cubic-bezier(.16,1,.3,1)'));
+    });
+    return (await Promise.all(lidJobs)).every(Boolean) && token === motionId && state.modal === 'receive';
+  }
+
   async function unwrapGift() {
     if (!state.transaction || state.transaction.opened || $('receive-dialog').dataset.phase !== 'closed') return;
     var token = cancelMotion();
@@ -566,10 +748,14 @@
       return;
     }
     dialog.dataset.phase = 'morph';
+    $('receive-stage-title').hidden = false;
+    $('receive-stage-title').textContent = '正在拆开你的礼物';
     scene.hidden = false;
     if (!await morphGift(scene, $('receive-top-card'), false) || token !== motionId || state.modal !== 'receive') return;
     $('receive-present').hidden = true;
+    if (!await releaseWrapping(scene, dialog, token) || token !== motionId || state.modal !== 'receive') return;
     dialog.dataset.phase = 'fly';
+    $('receive-stage-title').textContent = '你的礼物来啦';
     var bounds = dialog.getBoundingClientRect();
     var mouth = boxMouth(scene, dialog);
     var size = state.transaction.products.length > 6 ? 50 : 70;
@@ -627,6 +813,7 @@
   }
 
   function finishOpening() {
+    $('receive-stage-title').hidden = true;
     state.transaction.opened = true;
     $('receive-dialog').dataset.phase = 'opened';
     $('receive-present').hidden = true;
@@ -864,11 +1051,12 @@
   if (reducedMotion.addEventListener) reducedMotion.addEventListener('change', function () {
     if (!reducedMotion.matches) return;
     if (state.view === 'pack') showSuccess(false);
-    else if (state.modal === 'receive' && ['morph', 'fly', 'reveal'].indexOf($('receive-dialog').dataset.phase) !== -1) { cancelMotion(); finishOpening(); }
+    else if (state.modal === 'receive' && ['closed', 'opened'].indexOf($('receive-dialog').dataset.phase) === -1) { cancelMotion(); finishOpening(); }
   });
   document.querySelectorAll('[data-letter-date]').forEach(function (node) { node.textContent = new Date().toLocaleDateString('zh-CN').replace(/\//g, '.'); });
   $('demo-controls').open = !window.matchMedia('(max-width: 600px)').matches;
   history.replaceState({ giftDemo: 'shop' }, '');
+  initReceiveBox();
   syncFriend();
   renderProducts();
   syncSummary();

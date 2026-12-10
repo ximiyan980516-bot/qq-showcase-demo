@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#fffbe8">
   <title>QQ 秀 · 好友送礼 Demo</title>
-  <link rel="stylesheet" href="css/gift-demo.css?v=20261210-immersive-editor">
-  <script src="js/gift-demo.js?v=20261210-immersive-editor" defer></script>
+  <link rel="stylesheet" href="css/gift-demo.css?v=20261210-letter-ui-v2">
+  <script src="js/gift-demo.js?v=20261210-letter-ui-v2" defer></script>
 </head>
 <body>
   <svg class="svg-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -51,6 +51,7 @@
       <section class="checkout-sheet" id="checkout-sheet" data-scheme="A1" role="dialog" aria-modal="true" aria-label="确认礼物" tabindex="-1">
         <button id="close-checkout" class="icon-button muted" type="button" aria-label="返回挑选礼物"><svg class="icon"><use href="#i-close"/></svg></button>
         <div class="checkout-scroll" id="checkout-scroll">
+          <h2 class="checkout-heading">确认礼物</h2>
           <div class="checkout-emotion"><h2>给好友带句话吧！</h2><img class="note-mascot" data-note-mascot src="assets/CodeBuddyAssets/312_397317/566.png" alt=""></div>
           <section class="note-card" id="note-card">
             <div class="note-card-top"><h2>给 <span data-friend-name>咕噜杏仁</span> 带句话</h2><button id="edit-note-button" type="button" aria-label="编辑留言"><svg class="icon" aria-hidden="true"><use href="#i-edit"/></svg></button></div>
@@ -72,7 +73,7 @@
           <div class="gift-list-heading"><h3>确认礼物</h3><span class="balance"><img src="assets/gift-demo/design/小尺寸钻石_02aa04c4.svg" alt="钻石"><span data-balance>1280</span><button class="balance-add" type="button" aria-label="增加模拟余额">+</button></span></div>
           <div class="gift-list" id="gift-list"></div>
         </div>
-        <footer class="checkout-footer" id="checkout-footer"><div class="checkout-payment-row"><div class="checkout-total"><span class="bag-icon"><img src="assets/gift-demo/design/image_02aa5f9e.png" alt=""><b id="gift-list-count">1</b></span><strong class="price"><img src="assets/gift-demo/design/小尺寸钻石_02aa04c4.svg" alt="钻石"><span id="checkout-total">180</span></strong></div><button class="primary-button" type="button" id="pay-button">支付并赠送</button></div><p class="simulation-label sr-only">仅演示，不扣费、不发送</p></footer>
+        <footer class="checkout-footer" id="checkout-footer"><div class="checkout-payment-row"><div class="checkout-total"><span class="bag-icon"><img src="assets/gift-demo/design/image_2a1dee55.png" alt=""><b id="gift-list-count">1</b></span><strong class="price"><img src="assets/gift-demo/design/小尺寸钻石_02aa04c4.svg" alt="钻石"><span id="checkout-total">180</span></strong></div><button class="primary-button" type="button" id="pay-button">支付并赠送</button></div><p class="simulation-label sr-only">仅演示，不扣费、不发送</p></footer>
       </section>
     </div>
 
@@ -82,7 +83,57 @@
       <div class="status-bar" aria-hidden="true"><b>9:00</b><span class="status-icons"><i class="signal"></i><i class="wifi"></i><i class="battery"></i></span></div>
       <button id="skip-packing" class="icon-button screen-close" type="button" aria-label="跳过打包动画，查看投递结果"><svg class="icon"><use href="#i-close"/></svg></button>
       <h2 id="pack-title" class="pack-title" role="status" aria-live="polite">支付成功！你的礼物正在打包中</h2>
-      <div id="pack-scene" class="pack-scene gift-scene" aria-hidden="true"><div class="rainbow-beams"></div><div class="rainbow-ribbon"></div><div class="morph-box"><img class="gift-box-art" src="assets/gift-demo/design/image_2a1dee55.png" alt=""><span class="box-mouth"></span></div></div>
+      <div id="pack-scene" class="pack-scene gift-scene" aria-hidden="true">
+        <div class="rainbow-beams"></div><div class="rainbow-ribbon"></div>
+        <div class="morph-box">
+          <svg class="pack-wrap-back" viewBox="0 0 297 297"><path class="pack-ribbon-path" pathLength="1" d="M53 181 C16 183 20 75 105 76 C178 70 262 90 249 174"/></svg>
+          <img class="gift-box-art" src="assets/gift-demo/design/image_2a1dee55.png" alt=""><span class="box-mouth"></span>
+          <svg class="pack-closed-box" viewBox="0 0 297 297">
+            <defs>
+              <clipPath id="pack-front-print"><path d="M53 132 195 159 195 249 53 221Z"/></clipPath>
+              <linearGradient id="pack-front" x2="1" y2=".35"><stop stop-color="#ffd776"/><stop offset="1" stop-color="#ffbd51"/></linearGradient>
+              <linearGradient id="pack-side" x2="1" y2=".2"><stop stop-color="#e9912e"/><stop offset="1" stop-color="#f4ae42"/></linearGradient>
+              <linearGradient id="pack-lid" x2=".2" y2="1"><stop stop-color="#fff3ba"/><stop offset=".55" stop-color="#ffdc80"/><stop offset="1" stop-color="#ffc75d"/></linearGradient>
+              <linearGradient id="pack-satin" x2=".2" y2="1"><stop stop-color="#ffb1a0"/><stop offset=".28" stop-color="#ff6e6d"/><stop offset=".55" stop-color="#f04758"/><stop offset="1" stop-color="#bc294b"/></linearGradient>
+            </defs>
+            <ellipse cx="159" cy="250" rx="108" ry="15" fill="#845018" opacity=".15"/>
+            <path d="M53 122 195 149 195 249 53 221Z" fill="url(#pack-front)"/>
+            <image href="assets/gift-demo/design/image_2a1dee55.png" width="297" height="297" clip-path="url(#pack-front-print)"/>
+            <path d="M195 149 248 114 248 215 195 249Z" fill="url(#pack-side)"/>
+            <path d="M55 218 195 246 247 213" fill="none" stroke="#ae721f" stroke-width="3" opacity=".22"/>
+            <path d="M53 124 195 152 248 117" fill="none" stroke="#8c4b12" stroke-width="5" opacity=".17"/>
+            <path class="pack-lid-face" d="M51 121 106 87 250 113 195 150Z" fill="url(#pack-lid)" stroke="#fff0b2" stroke-width="1.5"/>
+            <path class="pack-lid-edge" d="M51 121 195 150 250 113 250 122 195 160 51 131Z" fill="#f7b84c"/>
+            <path d="M53 122 195 151 249 114" fill="none" stroke="#fff5c5" stroke-width="2"/>
+          </svg>
+          <svg class="pack-wrap-front" viewBox="0 0 297 297">
+            <g class="pack-ribbon-run pack-ribbon-cross" stroke-linejoin="round" fill="none">
+              <path class="pack-ribbon-path pack-ribbon-shade" pathLength="1" d="M247 182 195 215 53 186"/>
+              <path class="pack-ribbon-path" pathLength="1" d="M247 179 195 211 53 182"/>
+              <path class="pack-ribbon-path pack-ribbon-glint" pathLength="1" d="M247 175 195 207 53 178"/>
+            </g>
+            <g class="pack-ribbon-run pack-ribbon-length" stroke-linejoin="round" fill="none">
+              <path class="pack-ribbon-path pack-ribbon-shade" pathLength="1" d="M178 101 124 136 124 234"/>
+              <path class="pack-ribbon-path" pathLength="1" d="M178 99 124 134 124 232"/>
+              <path class="pack-ribbon-path pack-ribbon-glint" pathLength="1" d="M173 98 120 132 120 231"/>
+            </g>
+            <g class="pack-ribbon-top" stroke-linejoin="round" fill="none">
+              <path d="M79 104 221 130 221 230" stroke="#b92c47" stroke-width="14"/>
+              <path d="M79 102 221 128 221 228" stroke="url(#pack-satin)" stroke-width="11"/>
+              <path d="M79 99 218 125 218 227" stroke="#ffd0b5" stroke-width="1.5" opacity=".8"/>
+            </g>
+          </svg>
+          <svg class="pack-bow" viewBox="0 0 100 72">
+            <path class="pack-bow-tail" d="M47 35 26 68 24 54 10 57 37 28Z" fill="#d93650"/><path class="pack-bow-tail" d="M53 35 72 70 76 56 90 58 63 29Z" fill="#f76a70"/>
+            <path class="pack-bow-loop pack-bow-left" d="M49 33C18 34 0 19 12 8 24-3 42 13 49 33Z" fill="url(#pack-satin)" stroke="#bc324b" stroke-width="1.5"/>
+            <path class="pack-bow-loop pack-bow-right" d="M51 33C83 34 100 18 88 7 76-3 58 13 51 33Z" fill="url(#pack-satin)" stroke="#bc324b" stroke-width="1.5"/>
+            <path d="M16 12Q28 8 43 26M84 11Q71 8 57 26" fill="none" stroke="#ffd2b8" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M43 25Q50 21 57 25L59 39Q50 44 41 39Z" fill="#f65a67" stroke="#c6334c" stroke-width="1.5"/><path d="M46 25 46 38" stroke="#ffb7a3" stroke-width="2"/>
+          </svg>
+          <span class="pack-seal"><img src="assets/gift-demo/design/Star_52_dc310d8d.svg" alt=""></span>
+          <div class="pack-tag"><svg class="pack-tag-string" viewBox="0 0 60 58"><path class="pack-string-path" pathLength="1" d="M5 3C35-3 56 10 37 24S5 42 25 54"/></svg><div class="pack-tag-paper"><span class="pack-tag-eyelet"></span><small>专属礼物</small><strong class="pack-tag-to"></strong><span class="pack-tag-from">来自 沙拉酱</span></div></div>
+        </div>
+      </div>
       <div id="pack-top-card" class="pack-top-card gift-top-card" aria-hidden="true" hidden><div class="top-card-content"></div></div>
       <div id="flying-gifts" class="flying-gifts" aria-hidden="true"></div>
     </section>
@@ -109,6 +160,7 @@
         <button id="close-receive" class="icon-button receive-close" type="button" aria-label="关闭礼物，返回模拟聊天"><svg class="icon"><use href="#i-close"/></svg></button>
         <div id="receive-present" class="receive-present"><div id="receive-top-card" class="receive-top-card gift-top-card"><div class="top-card-content"></div><button id="unwrap-gift" class="unwrap-button" type="button" aria-label="拆开礼盒">拆礼物</button></div></div>
         <div id="receive-scene" class="receive-scene gift-scene" aria-hidden="true" hidden><div class="rainbow-beams"></div><div class="rainbow-ribbon"></div><div class="morph-box"><img class="gift-box-art" src="assets/gift-demo/design/image_2a1dee55.png" alt=""><span class="box-mouth"></span></div></div>
+        <p id="receive-stage-title" class="receive-stage-title" role="status" aria-live="polite" hidden></p>
         <div id="receive-flying-gifts" class="flying-gifts" aria-hidden="true"></div>
         <div id="receive-card" class="receive-card letter-sheet" hidden>
           <span class="receive-decorations" aria-hidden="true"></span>
