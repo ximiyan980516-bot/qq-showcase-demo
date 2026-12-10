@@ -196,28 +196,7 @@ img { display: block; max-width: 100%; }
 .total-label { color: var(--muted); font-size: 12px; flex-shrink: 0; }
 .checkout-payment-row .primary-button { width: 192px; flex-shrink: 0; }
 
-/* A1 信纸和编辑操作同属可滚动区域；不绘制假键盘。 */
-#checkout-layer:has(.checkout-sheet[data-scheme='A1'].editing) .backdrop { background: #000b; }
-.checkout-sheet[data-scheme='A1'].editing { height: 100%; background: transparent; border-radius: 0; animation: fade-in .2s ease; }
-.checkout-sheet[data-scheme='A1'].editing .checkout-scroll { padding: 249px 19px calc(36px + var(--safe-bottom)); }
-.checkout-sheet[data-scheme='A1'].editing .note-card { padding-bottom: 100px; }
-.checkout-sheet[data-scheme='A1'].editing .note-card-top, .checkout-sheet[data-scheme='A1'].editing .gift-list-heading, .checkout-sheet[data-scheme='A1'].editing .gift-list, .checkout-sheet[data-scheme='A1'].editing .checkout-footer { display: none; }
 .checkout-sheet.editing .note-preview { display: none; }
-.checkout-sheet[data-scheme='A1'].editing .letter-card { height: 240px; padding: 9px 25px 0; }
-.checkout-sheet[data-scheme='A1'].editing .letter-card::after { background-position: 25px 54px; background-size: calc(100% - 38px) 120px; background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 28px, rgba(0, 0, 0, .1) 28px, rgba(0, 0, 0, .1) 28.5px, transparent 28.5px, transparent 34px); }
-.checkout-sheet[data-scheme='A1'].editing .paper-pattern { background-image: url('../assets/gift-demo/design/image_02aadf60.svg'); background-position: -38.64px -68.12px; }
-.checkout-sheet[data-scheme='A1'].editing .paper-stamp { display: block; left: 19px; top: 171px; }
-.checkout-sheet[data-scheme='A1'].editing .letter-address { display: block; margin: 0 0 9px 10px; }
-.checkout-sheet[data-scheme='A1'].editing .letter-signature { display: block; }
-.checkout-sheet[data-scheme='A1'].editing .note-recipient-figure { display: block; left: -13px; top: -32px; width: 45px; height: 79px; }
-.checkout-sheet[data-scheme='A1'].editing .note-editor-mascot { display: block; right: -11px; bottom: -1px; width: 60px; height: 85px; }
-.checkout-sheet[data-scheme='A1'].editing .paperclip { top: -11px; right: -5px; width: 40.45px; height: 56.87px; }
-.checkout-sheet[data-scheme='A1'].editing .paper-star { width: 55px; height: 55px; left: -28px; bottom: -23px; }
-.checkout-sheet[data-scheme='A1'].editing .note-editor-meta { position: absolute; top: calc(100% + 25px); right: 0; color: #fff; }
-.checkout-sheet[data-scheme='A1'].editing .editor-actions { position: absolute; top: calc(100% + 48px); left: 0; right: 0; }
-.checkout-sheet[data-scheme='A1'].editing .text-button { color: white; background: #ffffff24; border-radius: 10px; }
-.checkout-sheet[data-scheme='A1'].editing #close-checkout { top: 52px; color: white; background: #ffffff24; }
-.checkout-sheet[data-scheme='A1'].editing #close-checkout .icon { color: white; }
 
 /* B1 的信纸从 sheet 顶部自然溢出，礼物列表独立滚动。 */
 .checkout-sheet[data-scheme='B1'] { height: min(642px, calc(100% - 150px)); background: linear-gradient(180deg, #ffe990 0%, white 31.15%, white 100%); }
@@ -238,22 +217,34 @@ img { display: block; max-width: 100%; }
 .checkout-sheet[data-scheme='B1'] .paper-star { width: 63px; height: 63px; left: -32px; bottom: -20px; }
 .checkout-sheet[data-scheme='B1'] .gift-list-heading { flex-shrink: 0; margin: 43px 0 26px; }
 .checkout-sheet[data-scheme='B1'] .gift-list { min-height: 0; flex: 1; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; padding: 0 6px 4px; }
-.checkout-sheet[data-scheme='B1'].editing { background: linear-gradient(180deg, #fff0a6 0%, white 31.15%, white 100%); }
-.checkout-sheet[data-scheme='B1'] .letter-title-input { display: none; }
-.checkout-sheet[data-scheme='B1'] #note-input { height: 60px; min-height: 60px; margin: 6px 0 0; line-height: 20px; }
-.checkout-sheet[data-scheme='B1'] .note-editor-meta { position: absolute; right: 19px; bottom: 8px; }
-.checkout-sheet[data-scheme='B1'] .editor-actions { position: absolute; top: calc(100% + 7px); right: 0; }
-.checkout-sheet[data-scheme='B1'] .editor-actions button { min-height: 32px; padding: 5px 12px; font-size: 12px; }
+.checkout-sheet[data-scheme='B1']:not(.editing) .letter-title-input { display: none; }
 .checkout-sheet.keyboard-open { height: 100%; max-height: 100%; }
 .checkout-sheet.keyboard-open .checkout-footer { display: none; }
-.checkout-sheet[data-scheme='A1'].editing.keyboard-open .checkout-scroll { padding-top: clamp(24px, calc(var(--visual-height, 100dvh) - 345px), 249px); }
-.checkout-sheet[data-scheme='A1'].editing.keyboard-open #close-checkout { top: 12px; }
-.checkout-sheet[data-scheme='B1'].keyboard-open .checkout-emotion { display: none; }
-.checkout-sheet[data-scheme='B1'].keyboard-open #close-checkout { top: 16px; color: var(--ink); background: rgba(0, 0, 0, .04); }
-.checkout-sheet[data-scheme='B1'].keyboard-open #close-checkout .icon { color: #68686d; }
-.checkout-sheet[data-scheme='B1'].keyboard-open .checkout-scroll { overflow-y: auto; padding: 58px 18px 24px; }
-.checkout-sheet[data-scheme='B1'].keyboard-open .note-card { margin-top: 0; }
-.checkout-sheet[data-scheme='B1'].keyboard-open .gift-list { flex: 0 0 auto; overflow: visible; }
+
+/* 两种方案共用沉浸编辑信纸，真实键盘由 visualViewport 留出空间。 */
+#checkout-layer:has(> .checkout-sheet.editing) > .backdrop { background: rgba(0, 0, 0, .7); }
+.checkout-sheet[data-scheme].editing { height: 100%; background: transparent; border-radius: 0; animation: fade-in .2s ease; pointer-events: none; }
+.checkout-sheet[data-scheme].editing .checkout-scroll { display: block; overflow-y: auto; padding: clamp(32px, calc(var(--visual-height, 100dvh) - 345px), 249px) 28px 40px 25px; }
+.checkout-sheet[data-scheme].editing .note-card { height: auto; margin: 0; padding: 0 0 100px; }
+.checkout-sheet[data-scheme].editing .note-card-top, .checkout-sheet[data-scheme].editing .checkout-emotion, .checkout-sheet[data-scheme].editing .gift-list-heading, .checkout-sheet[data-scheme].editing .gift-list, .checkout-sheet[data-scheme].editing .checkout-footer { display: none; }
+.checkout-sheet[data-scheme].editing .letter-card { width: 100%; height: clamp(224px, calc(var(--visual-height, 100dvh) - 96px), 240px); padding: 9px 25px 0; pointer-events: auto; }
+.checkout-sheet[data-scheme].editing .letter-card::before { inset: -7px; background: #fddf9c; }
+.checkout-sheet[data-scheme].editing .letter-card::after { background: white; background-image: linear-gradient(var(--line), var(--line)), linear-gradient(var(--line), var(--line)), linear-gradient(var(--line), var(--line)); background-position: 25px 82px, 25px 116px, 25px 153px; background-size: calc(100% - 38px) .5px; background-repeat: no-repeat; }
+.checkout-sheet[data-scheme].editing .paper-pattern { background-image: url('../assets/gift-demo/design/image_2a2c7a92.svg'); background-position: -38.64px -68.12px; }
+.checkout-sheet[data-scheme].editing .paper-stamp { display: block; left: 19px; right: auto; top: auto; bottom: 11.4px; opacity: .08; background-image: url('../assets/gift-demo/design/Star_52_dc310d8d.svg'), url('../assets/gift-demo/design/Star_53_ecd93294.svg'), url('../assets/gift-demo/design/图层_1_2a2c7af0.svg'), url('../assets/gift-demo/design/image_86bf29ff.svg'), url('../assets/gift-demo/design/image_86bf29ff.svg'), url('../assets/gift-demo/design/image_86bf29ff.svg'); }
+.checkout-sheet[data-scheme].editing .letter-address { display: block; margin: 0 0 9px 10px; font-size: 24px; line-height: 36px; }
+.checkout-sheet[data-scheme].editing .letter-title-input { display: block; height: 20px; }
+.checkout-sheet[data-scheme].editing #note-input { height: 74px; min-height: 74px; margin: 6px 0 0; font-size: 14px; line-height: 37px; caret-color: var(--blue); }
+.checkout-sheet[data-scheme].editing .letter-signature { display: block; right: 68px; top: auto; bottom: 14px; min-width: 63px; font-size: 20px; line-height: 24px; }
+.checkout-sheet[data-scheme].editing .note-recipient-figure { display: block; left: -13px; top: -32px; width: 45px; height: 79px; transform: scaleX(-1); }
+.checkout-sheet[data-scheme].editing .note-editor-mascot { display: block; right: -11px; bottom: 0; width: 86px; height: 91px; }
+.checkout-sheet[data-scheme].editing .paperclip { content: url('../assets/gift-demo/design/Subtract_2a2c7db9.png'); top: -11px; right: -2.5px; width: 40.45px; height: 56.87px; }
+.checkout-sheet[data-scheme].editing .paper-star { content: url('../assets/gift-demo/design/Star_41_7770e407.svg'); width: 55px; height: 55px; left: -31px; bottom: -25px; }
+.checkout-sheet[data-scheme].editing .note-editor-meta { position: absolute; top: calc(100% + clamp(12px, calc(var(--visual-height, 100dvh) - 316px), 29px)); right: -8px; bottom: auto; color: #fff; font-size: 14px; line-height: 20px; white-space: nowrap; }
+.checkout-sheet[data-scheme].editing .editor-actions { position: absolute; top: calc(100% + 58px); left: 0; right: 0; pointer-events: auto; }
+.checkout-sheet[data-scheme].editing .text-button { color: white; background: #ffffff24; border-radius: 10px; }
+.checkout-sheet[data-scheme].editing #close-checkout { visibility: visible; top: 52px; color: white; background: #ffffff24; pointer-events: auto; }
+.checkout-sheet[data-scheme].editing #close-checkout .icon { color: white; }
 .friend-layer, #friend-layer { z-index: 12; }
 .friend-sheet { max-height: 85%; overflow-y: auto; padding-bottom: calc(20px + var(--safe-bottom)); }
 .friend-sheet .sheet-header { padding-top: 22px; padding-bottom: 15px; }
@@ -263,56 +254,72 @@ img { display: block; max-width: 100%; }
 .friend-option small { display: block; color: var(--muted); font-size: 10px; margin-top: 4px; }
 .friend-option .icon { color: var(--blue); width: 19px; height: 19px; }
 
-/* 打包纸本体 398 × 541；上方黄色标题纸独立于动态商品网格。 */
+/* 428 × 926 新稿：礼盒与投递卡的 transform 专供 JS 双向转场。 */
 .pack-screen, .success-screen, .chat-screen { position: absolute; inset: 0; z-index: 15; display: flex; flex-direction: column; overflow: hidden; outline: none; animation: fade-in .25s ease; }
+.pack-screen, .success-screen { container-type: size; --delivery-card-top: min(148px, 16cqh); --delivery-card-width: min(274px, calc(100cqw - 96px), calc((100cqh - 340px) * .678369)); }
 .screen-close { position: absolute; top: 44px; left: 0; z-index: 8; }
-.pack-screen { background: #fffbe8 url('../assets/gift-demo/design/image_02acb73e.svg') -67.55px -114px / 572.55px 237.86px no-repeat; }
-.pack-screen::before { content: ''; position: absolute; left: -14.32px; bottom: 17.36px; width: 160.67px; height: 212.37px; background: url('../assets/gift-demo/design/礼盒_02acb742.svg') center / contain no-repeat; pointer-events: none; }
-.pack-title { margin: 59px 40px 0; text-align: center; font-size: 20px; line-height: 28px; font-weight: 500; z-index: 5; position: relative; flex-shrink: 0; }
+.pack-screen { background: #ffffee; }
+.pack-title { margin: 59px 40px 0; text-align: center; font-size: 20px; line-height: 28px; font-weight: 500; z-index: 6; position: relative; flex-shrink: 0; }
 .letter-sheet { position: relative; isolation: isolate; color: var(--ink); }
-.packing-receipt { z-index: 3; width: min(398px, calc(100% - 30px)); height: min(541px, calc(100% - 283px)); margin: 116px 4px 0 auto; padding: 49px 31px 48px; min-height: 0; display: flex; flex-direction: column; flex-shrink: 1; background: #fce676; border: 0; box-shadow: 0 14px 0 #fce676; }
-.packing-receipt::before { content: ''; position: absolute; z-index: -1; inset: 0; background: url('../assets/gift-demo/design/Subtract_02acb75f.png') center / 100% 100% no-repeat; pointer-events: none; }
-.packing-receipt::after { content: ''; position: absolute; z-index: 3; left: -87.1px; top: -55.12px; width: 290.7px; height: 86.91px; background: url('../assets/gift-demo/design/image_6148f303.svg') center / 100% 100% no-repeat; pointer-events: none; }
+.packing-receipt { z-index: 3; width: min(398px, calc(100% - 30px)); height: min(541px, calc(100% - 283px)); margin: 116px 4px 0 auto; padding: 49px 31px 48px; min-height: 0; display: flex; flex-direction: column; flex-shrink: 1; border: 0; }
+.packing-receipt::before { content: ''; position: absolute; z-index: -2; inset: -8px 2px 8px; background: #fce676; transform: rotate(-1.68deg); pointer-events: none; }
+.packing-receipt::after { content: ''; position: absolute; z-index: -1; inset: 0; background: url('../assets/gift-demo/design/Subtract_2a1de3b0.png') center / 100% 100% no-repeat; pointer-events: none; }
 .receipt-heading { position: relative; min-height: 36px; flex-shrink: 0; }
 .receipt-heading h2 { margin: 0; font-size: 24px; line-height: 36px; font-weight: 400; overflow-wrap: anywhere; }
-.packing-receipt > .receipt-heading { position: absolute; left: 4px; right: 12px; top: -82px; height: 126px; padding: 13px 22px; background: linear-gradient(to bottom, #fbe475 0, #fbe475 82px, transparent 82px); border-radius: 12px 48px 12px 12px; box-shadow: inset 2px 2px 1px #ffda8f40; z-index: 0; }
+.packing-receipt > .receipt-heading { position: absolute; left: 4px; right: 12px; top: -82px; min-height: 82px; padding: 13px 22px; background: #fbe475; border-radius: 12px 48px 12px 12px; box-shadow: inset 2px 2px 1px #ffda8f40; z-index: 0; }
 .packing-receipt .receipt-heading h2 { max-width: calc(100% - 98px); font-size: 30px; line-height: 33px; }
-.receipt-heading img { position: absolute; width: 144.89px; height: 154px; object-fit: contain; right: -20px; top: -26px; pointer-events: none; }
+.packing-receipt .receipt-heading img { display: none; }
+.packing-receipt .receipt-heading::after { content: ''; position: absolute; width: 154px; height: 154px; right: -20px; top: -26px; background: url('../assets/gift-demo/design/image_2a1de772.png') center / contain no-repeat; pointer-events: none; }
 .packing-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: max-content; align-content: start; gap: 14px 12px; overflow-y: auto; overscroll-behavior: contain; min-height: 0; scrollbar-width: none; }
 .packing-receipt .packing-grid { width: min(312px, 100%); height: 254px; max-height: 254px; flex: 0 1 254px; margin: 0 0 44px; }
 .packing-item { min-width: 0; text-align: center; border-radius: 9.6px; overflow: hidden; }
 .packing-item img { width: 100%; aspect-ratio: 1; object-fit: contain; background: rgba(255, 231, 193, .3); }
 .packing-item span { display: flex; align-items: center; justify-content: center; height: 24px; padding: 0 2px; font-size: 12px; line-height: 17px; color: #000; background: #fff0be; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .receipt-note { position: relative; padding: 6px 0 0; flex-shrink: 0; }
-.receipt-note::after { content: ''; position: absolute; z-index: -1; top: 10px; right: -10px; width: 106.5px; height: 57.6px; opacity: .08; background: url('../assets/gift-demo/design/Star_52_dc310d8d.svg') left center / 60.98px 59.98px no-repeat, url('../assets/gift-demo/design/image_86bf29ff.svg') right 13px / 55.96px 11.99px no-repeat, url('../assets/gift-demo/design/image_86bf29ff.svg') right 26px / 55.96px 11.99px no-repeat, url('../assets/gift-demo/design/image_86bf29ff.svg') right 38px / 55.96px 11.99px no-repeat; pointer-events: none; }
 .receipt-note h3, .receive-note h3 { margin: 0 0 12px; font-size: 14px; font-weight: 400; line-height: 20px; overflow-wrap: anywhere; }
 .receipt-note p, .receive-note p { margin: 0; font-size: 14px; line-height: 20px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .receipt-note h3, .receipt-note p { padding-bottom: 8px; border-bottom: .5px solid var(--line); }
 .receipt-note h3 { margin-bottom: 5px; }
-.receipt-signature { margin-top: 34px; flex-shrink: 0; font-size: 20px; line-height: 24px; text-align: right; color: #000; }
+.receipt-signature { margin-top: 34px; flex-shrink: 0; font-size: 20px; line-height: 24px; text-align: right; color: #000; overflow-wrap: anywhere; }
 .receipt-signature p { margin: 0; }
 .receipt-signature small, .receipt-signature time { display: block; font-size: 20px; line-height: 20px; }
-.pack-scene { position: absolute; inset: 0; background: #ffffee url('../assets/gift-demo/design/礼盒_02acb742.svg') -13px calc(100% - 58px) / 149.3px 173.32px no-repeat; overflow: hidden; z-index: 2; opacity: 1; transition: opacity .85s ease; }
-.pack-screen[data-stage='list'] .pack-scene { visibility: hidden; opacity: 0; }
-.pack-screen[data-stage='fall'] .packing-receipt, .pack-screen[data-stage='gather'] .packing-receipt, .pack-screen[data-stage='seal'] .packing-receipt { visibility: hidden; }
-.rainbow-beams { position: absolute; top: 0; left: 0; width: 100%; height: 527px; max-height: 70%; background: url('../assets/gift-demo/design/放射_02acb3df.png') top center / 100% 100% no-repeat; }
-.rainbow-beams i { display: none; }
-.pack-figure { position: absolute; width: min(335px, 78.27%); height: auto; left: 50%; top: 37.58%; transform: translateX(-50%); object-fit: contain; z-index: 2; }
+.gift-scene { position: absolute; inset: 0; container-type: size; --scene-box-size: min(297px, 69.39cqw, 43cqh); overflow: hidden; z-index: 2; pointer-events: none; }
+.pack-scene { background: #ffffee url('../assets/gift-demo/design/礼盒_2a1df256.svg') -13px calc(100% - 58px) / 149.3px 173.32px no-repeat; opacity: 1; transition: background-color .4s cubic-bezier(.16, 1, .3, 1); }
+.pack-screen[data-stage='morph'] .pack-scene { background-color: #f0f0f2; background-image: none; }
+.pack-scene::after { content: ''; position: absolute; left: calc(50% - min(10.5px, 2.45cqw) - var(--scene-box-size) * .01); top: calc(43.95% + var(--scene-box-size) * .43); width: 160px; height: 120px; border-radius: 50%; background: radial-gradient(ellipse, #fff 0%, #fff5b9b3 30%, #fff0 70%); opacity: 0; transform: translate(-50%, -50%) scale(.4); pointer-events: none; z-index: 3; }
+.pack-screen[data-stage='impact'] .pack-scene::after { animation: packing-flash 180ms ease-out both; }
+@keyframes packing-flash {
+  0% { opacity: .95; transform: translate(-50%, -50%) scale(.4); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.8); }
+}
+.rainbow-beams { position: absolute; top: 0; left: 0; width: 100%; height: 69.33%; background: url('../assets/gift-demo/design/放射_2a1df25a.png') top center / 100% 100% no-repeat; transform-origin: calc(50% - min(10.5px, 2.45cqw) - var(--scene-box-size) * .01) calc(43.95cqh + var(--scene-box-size) * .43); animation: rainbow-sway 5.2s ease-in-out infinite; }
+.rainbow-ribbon { position: absolute; left: 7.71%; top: 18.47%; width: 80.99%; height: 30.05%; background: url('../assets/gift-demo/design/标题背景序列_2a1df279.svg') center / 100% 100% no-repeat; z-index: 1; animation: ribbon-sway 6.4s -1.3s ease-in-out infinite; }
+.morph-box { position: absolute; left: calc((100% - var(--scene-box-size)) / 2 - min(10.5px, 2.45cqw)); top: 43.95%; width: var(--scene-box-size); max-width: 297px; aspect-ratio: 1; z-index: 2; transform-origin: center; }
+.gift-box-art { width: 100%; height: 100%; object-fit: contain; }
+.box-mouth { position: absolute; left: 49%; top: 43%; width: 0; height: 0; pointer-events: none; }
 .flying-gifts { position: absolute; inset: 0; pointer-events: none; z-index: 4; }
 .flying-gift { position: absolute; width: 80px; height: 80px; padding: 5px; background: #fffaf1; border: 1px solid #fffcae; border-radius: 9px; will-change: transform, opacity; }
 .flying-gift img { width: 100%; height: 100%; object-fit: contain; }
-.pack-glow { position: absolute; left: 50%; top: 54%; width: 100px; height: 80px; border-radius: 50%; transform: translate(-50%, -50%); background: radial-gradient(ellipse, #fffef5 0%, #ffe99096 35%, #fff2b200 72%); filter: blur(7px); opacity: 0; z-index: 3; pointer-events: none; }
-.pack-screen[data-stage='gather'] .pack-glow, .pack-screen[data-stage='seal'] .pack-glow { opacity: 1; }
-.success-screen { background: #f0f0f2; overflow-y: auto; }
-.delivery-card { position: relative; width: min(274px, calc(100% - 96px)); height: min(410px, calc(100% - 330px)); min-height: 180px; flex-shrink: 0; margin: 104px auto 0; border-radius: 12px; overflow: hidden; background: url('../assets/gift-demo/design/卡片_02acbb9d.svg') center / 100% 100% no-repeat; }
-.delivery-silhouette { display: none; }
-.delivery-title { position: absolute; left: 24px; right: 24px; top: 50.98%; margin: 0; color: #7b5932; text-align: center; font-size: 20px; line-height: 28px; font-weight: 500; z-index: 2; }
-.delivery-copy { padding: 0 20px; margin-top: 33px; text-align: center; font-size: 17px; line-height: 24px; flex-shrink: 0; }
-.delivery-copy strong { font-weight: 500; }
+.gift-top-card { position: relative; container-type: inline-size; aspect-ratio: 274 / 403.91; border-radius: 9px; overflow: hidden; background: linear-gradient(216deg, #ffbf00 -16.18%, #ffe286 16.57%, #fff3da 87.67%, #fff5e4 98.98%); transform-origin: center; }
+.gift-top-card::before { content: ''; position: absolute; left: 68.18%; top: 10.24%; width: 18.89%; height: 9.61%; z-index: 3; background: url('../assets/gift-demo/design/image_def4742b.svg') center / 100% 100% no-repeat; pointer-events: none; }
+.gift-top-card::after { content: ''; position: absolute; left: -23.21%; top: 50.32%; width: 85%; height: 52.85%; background: url('../assets/gift-demo/design/图层_1_2a1df57d.svg') center / contain no-repeat; pointer-events: none; }
+.top-card-content { position: absolute; inset: 0; z-index: 1; }
+.top-card-content::before, .top-card-content::after { content: ''; position: absolute; background: #ff5353; pointer-events: none; }
+.top-card-content::before { left: 0; right: 0; top: 14.88%; height: .818cqw; }
+.top-card-content::after { left: 76.6%; top: 0; bottom: 0; width: .818cqw; }
+.top-card-note { position: absolute; left: 18.98%; top: 22.98%; width: 64%; height: 27.56%; display: flex; flex-direction: column; justify-content: center; gap: 2cqw; padding: 4cqw; border-radius: 2.18cqw; background: #fffbf2; box-shadow: 0 .27cqw 1.1cqw #00000026; transform: rotate(7.08deg); z-index: 2; font-family: 'MFBoHeHaiYan', 'PingFang SC', sans-serif; font-weight: 400; font-synthesis: none; }
+.top-card-note::before { content: ''; position: absolute; left: -6%; bottom: 3%; width: 48%; height: 38%; opacity: .08; background: url('../assets/gift-demo/design/Star_52_dc310d8d.svg') left center / 56% 100% no-repeat, url('../assets/gift-demo/design/image_86bf29ff.svg') right 25% / 52% 24% no-repeat, url('../assets/gift-demo/design/image_86bf29ff.svg') right 55% / 52% 24% no-repeat, url('../assets/gift-demo/design/image_86bf29ff.svg') right 85% / 52% 24% no-repeat; pointer-events: none; }
+.top-card-note::after { content: ''; position: absolute; right: 7%; top: -25%; width: 7.88%; height: 37%; background: url('../assets/gift-demo/design/image_e7389065.svg') center / 100% 100% no-repeat; transform: rotate(-7.08deg); pointer-events: none; }
+.top-card-title { position: relative; display: block; font-size: clamp(14px, 8.17cqw, 30px); line-height: 1.25; font-weight: 400; letter-spacing: -.04em; overflow-wrap: anywhere; }
+.top-card-from { position: relative; display: block; align-self: flex-end; min-height: 0; max-width: 100%; overflow-y: auto; font-size: clamp(12px, 6.54cqw, 24px); line-height: 1.3; white-space: pre-line; overflow-wrap: anywhere; }
+.pack-top-card { position: absolute; top: var(--delivery-card-top); left: calc((100% - var(--delivery-card-width)) / 2); width: var(--delivery-card-width); z-index: 5; }
+.success-screen { background: #f0f0f2; overflow-y: auto; animation: none; }
+.delivery-card { width: var(--delivery-card-width); flex-shrink: 0; margin: calc(var(--delivery-card-top) - 44px) auto 0; }
+.delivery-copy { padding: 0 20px; margin-top: 28px; text-align: center; font-size: 20px; line-height: 24px; flex-shrink: 0; }
+.delivery-copy strong { font-weight: 500; overflow-wrap: anywhere; }
 .delivery-copy p { margin: 10px 0 0; color: rgba(60, 60, 67, .76); font-size: 15px; line-height: 24px; font-weight: 400; }
 .success-footer { margin-top: auto; padding: 24px 24px max(52px, var(--safe-bottom)); text-align: center; flex-shrink: 0; }
 .success-footer .primary-button { width: 100%; }
-.success-footer .text-button { display: none; }
 
 .chat-screen { background: #f0f0f2; }
 .chat-nav { display: flex; align-items: center; height: 54px; gap: 8px; padding: 5px 16px 5px 8px; flex-shrink: 0; border-bottom: .5px solid rgba(0, 0, 0, .05); }
@@ -340,43 +347,57 @@ img { display: block; max-width: 100%; }
 .composer-icons { display: flex; align-items: center; justify-content: space-between; height: 36px; padding: 4px 16px; }
 .composer-icons img { width: 28px; height: 28px; object-fit: contain; }
 
-/* 517 只作装饰采样：挖掉姓名、留言、商品、签名、按钮和原头像。 */
-.receive-layer { z-index: 20; align-items: flex-start; justify-content: center; padding: 45px 0; }
+/* 收礼卡、开盒场景和白色齿边清单均以完整 phone 区域为坐标系。 */
+#receive-layer { height: 100%; z-index: 20; align-items: flex-start; justify-content: center; padding: 0; }
 .receive-layer .backdrop { background: #0008; }
-.receive-dialog { position: relative; width: min(383px, calc(100% - 32px)); max-height: 100%; outline: none; display: flex; justify-content: center; min-height: 0; }
-.receive-dialog[data-phase='opened'], .receive-dialog[data-phase='opening'] { height: min(836px, 100%); container-type: size; }
-.receive-close { position: absolute; top: 2px; right: 4px; width: 30px; height: 30px; color: white; background: #ffffff24; z-index: 5; }
-.receive-present { width: 100%; padding: 90px 0 27px; color: white; text-align: center; }
-.receive-present h2 { margin: 24px 0 8px; font-size: 23px; line-height: 1.5; font-weight: 500; }
-.receive-present p { margin: 0; font-size: 13px; color: #ffffffb8; line-height: 1.7; }
-.unwrap-button { display: inline-flex; align-items: center; justify-content: center; width: 240px; max-width: 100%; height: 230px; padding: 0; background: transparent; border-radius: 30px; }
-.gift-box { position: relative; width: 174px; height: 167px; margin-top: 42px; filter: drop-shadow(0 15px 16px #0003); }
-.box-body { position: absolute; left: 8px; right: 8px; top: 35px; bottom: 0; border-radius: 5px 5px 12px 12px; background: linear-gradient(120deg, #ffe7a3, #ffd674); box-shadow: inset -14px 0 #efbe554a; }
-.box-lid { position: absolute; top: 16px; left: 0; right: 0; height: 39px; border-radius: 7px; background: linear-gradient(120deg, #fff2c5, #ffdf83); z-index: 3; transform-origin: 12% 95%; box-shadow: 0 6px 0 #d9ab391f; }
-.box-ribbon { position: absolute; top: 16px; bottom: 0; width: 29px; left: calc(50% - 14.5px); background: #f7a9c0; z-index: 4; }
-.box-lid::after { content: ''; position: absolute; top: 0; bottom: 0; width: 29px; left: calc(50% - 14.5px); background: #ffb8ca; }
-.box-bow { position: absolute; top: -17px; left: calc(50% - 42px); width: 84px; height: 45px; z-index: 5; }
-.box-bow::before, .box-bow::after { content: ''; position: absolute; width: 44px; height: 31px; top: 3px; border: 9px solid #ffb8ca; border-radius: 70% 70% 25% 70%; }
-.box-bow::before { left: 0; transform: rotate(23deg); }
-.box-bow::after { right: 0; transform: scaleX(-1) rotate(23deg); }
-.receive-card { width: 100%; height: 100%; padding: 157px 40px 246px; padding-top: 18.78cqh; padding-bottom: 29.43cqh; display: flex; flex-direction: column; min-height: 0; overflow: visible; background: transparent; border: 0; transform-origin: center; }
-.receive-card::before { content: ''; position: absolute; z-index: -2; top: 16.6%; left: 16px; right: 8px; bottom: 20.5%; border-radius: 28px; background: #fffaf1; pointer-events: none; }
-.receive-card::after { content: ''; position: absolute; z-index: -1; top: 16.6%; left: 16px; right: 8px; bottom: 20.5%; border-radius: 28px; background: url('../assets/gift-demo/design/人脸_02a9eb38.svg') 16px 8px / 90px 80px repeat; opacity: .06; pointer-events: none; }
-.receive-decorations { position: absolute; z-index: 1; inset: 0; pointer-events: none; background: url('../assets/gift-demo/design/receive-decoration.png') center / 100% 100% no-repeat; }
-.receive-card > .receipt-heading, .receive-note, .receive-gifts, .receive-card > .receipt-signature, .receive-actions { position: relative; z-index: 2; }
-.receive-card .receipt-heading { min-height: 36px; }
-.receive-card .receipt-heading h2 { font-size: 24px; line-height: 36px; }
+.receive-dialog { position: relative; width: 100%; height: 100%; min-height: 0; container-type: size; --receive-card-top: min(121px, 13.07cqh); --receive-card-width: min(367px, calc(100cqw - 62px), calc((100cqh - 225px) * .678373)); --receive-sheet-top: min(154px, 16.63cqh); outline: none; display: flex; justify-content: center; align-items: flex-start; pointer-events: none; }
+.receive-close { position: absolute; top: calc(var(--receive-card-top) + var(--receive-card-width) * 1.474114 + 22px); left: calc(50% - 16px); width: 32px; height: 32px; color: white; border: 1.5px solid #ffffffb8; background: transparent; z-index: 8; pointer-events: auto; }
+.receive-close .icon { width: 20px; height: 20px; }
+.receive-dialog:not([data-phase='closed']) .receive-close { top: 44px; right: 16px; left: auto; }
+.receive-present { position: absolute; inset: 0; z-index: 3; color: var(--ink); pointer-events: none; }
+.receive-top-card { position: absolute; top: var(--receive-card-top); left: calc((100% - var(--receive-card-width)) / 2); width: var(--receive-card-width); pointer-events: auto; }
+.unwrap-button { position: absolute; bottom: 11.1%; left: 29%; width: 42%; height: 48px; display: inline-flex; align-items: center; justify-content: center; padding: 0 8px; color: white; background: #ff5353; border-radius: 24px; font-size: 15px; line-height: 20px; font-weight: 500; z-index: 4; }
+.receive-dialog[data-phase='morph'] .unwrap-button, .receive-dialog[data-phase='fly'] .unwrap-button, .receive-dialog[data-phase='reveal'] .unwrap-button { visibility: hidden; pointer-events: none; }
+.receive-scene { background: transparent; }
+#receive-flying-gifts { z-index: 7; }
+.pack-screen[data-stage='morph'] .morph-box, .pack-screen[data-stage='morph'] .pack-top-card,
+.receive-dialog[data-phase='morph'] .morph-box, .receive-dialog[data-phase='morph'] .receive-top-card { will-change: transform, opacity; }
+.receive-scene .rainbow-beams { height: 73.76%; background-image: url('../assets/gift-demo/design/放射_2a1dee1d.png'); }
+.receive-scene .rainbow-ribbon { left: .7%; top: 14.36%; width: 93.48%; height: 25.49%; background-image: url('../assets/gift-demo/design/标题背景序列_2a1dee16.svg'); }
+.receive-card { width: min(398px, calc(100% - 44px)); height: min(541px, calc(100cqh - var(--receive-sheet-top) - 156px)); margin: var(--receive-sheet-top) auto 0; padding: 80px 26px 28px; display: flex; flex-direction: column; min-height: 0; overflow: visible; border: 0; transform-origin: center; pointer-events: auto; z-index: 5; }
+.receive-card::before { content: ''; position: absolute; z-index: -2; top: 50px; left: 0; right: -6px; bottom: 8px; background: #fce676; transform: rotate(-1.68deg); pointer-events: none; }
+.receive-card::after { content: ''; position: absolute; z-index: -1; top: 60px; left: 0; right: 0; bottom: 0; background: url('../assets/gift-demo/design/Subtract_2a1de3b0.png') center / 100% 100% no-repeat; pointer-events: none; }
+.receive-decorations { position: absolute; z-index: 3; inset: 0; pointer-events: none; }
+.receive-decorations::before { content: ''; position: absolute; right: -12px; top: -46px; width: min(154px, 36cqw); aspect-ratio: 1; background: url('../assets/gift-demo/design/image_2a1de772.png') center / contain no-repeat; }
+.receive-decorations::after { content: ''; position: absolute; left: 22px; bottom: 40px; width: 106.5px; height: 57.6px; opacity: .08; background: url('../assets/gift-demo/design/Star_52_dc310d8d.svg') left center / 60.98px 59.98px no-repeat, url('../assets/gift-demo/design/image_86bf29ff.svg') right 13px / 55.96px 11.99px no-repeat, url('../assets/gift-demo/design/image_86bf29ff.svg') right 26px / 55.96px 11.99px no-repeat, url('../assets/gift-demo/design/image_86bf29ff.svg') right 38px / 55.96px 11.99px no-repeat; }
+.receive-celebration { position: absolute; inset: 0; z-index: 4; pointer-events: none; visibility: hidden; }
+.receive-dialog[data-phase='reveal'] .receive-celebration, .receive-dialog[data-phase='opened'] .receive-celebration { visibility: visible; }
+.receive-celebration > i { position: absolute; left: var(--piece-x); top: var(--piece-y); display: block; color: var(--piece-color); transform: translate(-50%, -50%) rotate(var(--piece-turn)); pointer-events: none; }
+.celebration-confetti { width: 6px; height: 12px; background: currentColor; border-radius: 1px; }
+.celebration-confetti:nth-child(4n + 2) { width: 8px; height: 8px; border-radius: 50%; }
+.celebration-streamer { width: 18px; height: 29px; border: 3px solid currentColor; border-top-color: transparent; border-bottom-color: transparent; border-radius: 50%; }
+.celebration-streamer::after { content: ''; position: absolute; width: 9px; height: 15px; left: 3px; top: 19px; border: 3px solid currentColor; border-top-color: transparent; border-bottom-color: transparent; border-radius: 50%; transform: rotate(18deg); }
+.receive-dialog[data-phase='reveal'] .receive-celebration > i { animation: celebration-settle 620ms cubic-bezier(.16, 1, .3, 1) var(--piece-delay) both; }
+@keyframes celebration-settle {
+  from { opacity: 0; transform: translate(-50%, calc(-50% - 28px)) rotate(calc(var(--piece-turn) - 35deg)); }
+  to { opacity: 1; transform: translate(-50%, -50%) rotate(var(--piece-turn)); }
+}
+.receive-note, .receive-gifts, .receive-card > .receipt-signature { position: relative; z-index: 2; }
+.receive-card > .receipt-heading { position: absolute; z-index: 2; left: 4px; right: 8px; top: 0; height: 60px; padding: 10px 22px; background: #fbe475; border-radius: 12px 48px 12px 12px; box-shadow: inset 2px 2px 1px #ffda8f40; }
+.receive-card .receipt-heading h2 { max-width: calc(100% - 110px); max-height: 40px; overflow-y: auto; font-size: clamp(22px, 7cqw, 30px); line-height: 1.1; }
 .receive-card .receipt-heading img { display: none; }
-.receive-note { padding: 8px 0 20px; flex-shrink: 0; max-height: 100px; overflow-y: auto; }
-.receive-gifts { width: 100%; max-height: 238px; flex: 1 1 238px; padding: 0; }
-.receive-card .receipt-signature { margin-top: 29px; min-height: 70px; padding: 0 48px 0 0; }
-.receive-card .sender-figure { position: absolute; right: -14px; bottom: 0; width: 60px; height: 80px; object-fit: contain; }
-.receive-actions { position: absolute; left: 28px; right: 28px; bottom: 17%; height: 48px; display: flex; gap: 14px; margin: 0; flex-shrink: 0; }
-.thank-button, .try-button { position: relative; flex: 1; min-width: 0; height: 48px; padding: 0 8px; border-radius: 24px; font-size: 15px; line-height: 20px; font-weight: 500; color: #000; }
+.receive-note { padding: 8px 0 12px; flex-shrink: 0; max-height: 100px; overflow-y: auto; overscroll-behavior: contain; }
+.receive-note h3, .receive-note p { padding-bottom: 8px; border-bottom: .5px solid var(--line); }
+.receive-note h3 { margin-bottom: 8px; }
+.receive-gifts { width: min(312px, 100%); max-height: 254px; flex: 1 1 254px; margin: 0 auto; padding: 0; }
+.receive-card .receipt-signature { margin-top: 24px; min-height: 70px; padding: 0 58px 0 0; }
+.receive-card .sender-figure { position: absolute; right: -14px; bottom: 0; width: 68px; height: 86px; object-fit: contain; }
+.receive-actions { position: absolute; z-index: 3; top: calc(100% + min(50px, 5.4cqh)); left: 26px; right: 26px; height: 48px; display: flex; gap: 14px; margin: 0; }
+.thank-button, .try-button { position: relative; flex: 1; min-width: 0; height: 48px; padding: 0 8px; border-radius: 24px; font-size: 15px; line-height: 20px; font-weight: 500; color: white; }
 .receive-actions button:disabled { opacity: .5; }
-.thank-button { background: linear-gradient(180deg, #9fffff, #50ddea); padding-left: 43px; }
-.thank-button::before { content: ''; position: absolute; left: -6px; top: -10px; width: 61px; height: 58px; background: url('../assets/gift-demo/design/thank-decoration.png') center / contain no-repeat; pointer-events: none; }
-.try-button { background: linear-gradient(180deg, #fff694, #ffe553); border: 1px solid #f4dd67; box-shadow: 0 3px 0 #e8c34555; }
+.thank-button { background: #ffffff33; }
+.try-button { background: var(--blue); }
+.try-button:hover { background: var(--blue-dark); }
 .confetti-layer { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 25; }
 .toast { position: absolute; bottom: calc(86px + var(--safe-bottom)); left: 50%; transform: translateX(-50%); max-width: 85%; width: max-content; z-index: 30; padding: 10px 16px; border-radius: 24px; color: white; background: #252525de; font-size: 12px; text-align: center; pointer-events: none; animation: fade-in .15s ease; }
 .bag-icon.bump { animation: bag-bump .35s ease; }
@@ -385,13 +406,18 @@ img { display: block; max-width: 100%; }
 @keyframes sheet-in { from { transform: translateY(30px); opacity: .5; } to { transform: translateY(0); opacity: 1; } }
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes bag-bump { 50% { transform: translateY(-4px) rotate(-6deg) scale(1.08); } }
+@keyframes rainbow-sway { 0%, 100% { transform: rotate(-1.2deg) scaleX(.985); opacity: .88; } 50% { transform: rotate(1.2deg) scaleX(1.015); opacity: 1; } }
+@keyframes ribbon-sway { 0%, 100% { transform: translateY(0) skewX(-.6deg); } 50% { transform: translateY(-4px) skewX(.6deg); } }
 .demo-controls { width: min(428px, 100%); margin: auto; }
 .demo-controls > summary { padding: 8px 14px; color: #737980; font-size: 12px; cursor: pointer; }
 @media (max-width: 600px) {
   body { display: flex; flex-direction: column; background: #fffbf2; }
   .phone { order: 0; flex-shrink: 0; height: min(926px, 100dvh); border-radius: 0; box-shadow: none; }
   .demo-controls { order: 1; flex-shrink: 0; background: #edeff3; }
-  .checkout-sheet.keyboard-open .editor-actions { display: none; }
+}
+@media (max-width: 600px), (hover: none) and (pointer: coarse) {
+  .checkout-sheet.editing .editor-actions, .checkout-sheet[data-scheme].editing #close-checkout { display: none; }
+  .checkout-sheet[data-scheme].editing .note-card { padding-bottom: 60px; }
 }
 @media (max-width: 390px) {
   .category-tabs { gap: clamp(20px, 7vw, 32px); padding: 0 20px; }
@@ -410,8 +436,8 @@ img { display: block; max-width: 100%; }
   .checkout-emotion h2 { font-size: 20px; }
   .checkout-sheet[data-scheme='B1'] .checkout-emotion { right: 30px; }
   .packing-receipt { padding-left: 24px; padding-right: 24px; }
-  .receive-card { padding-left: 28px; padding-right: 28px; }
-  .receive-actions { left: 20px; right: 20px; gap: 10px; }
+  .receive-card { padding-left: 22px; padding-right: 22px; }
+  .receive-actions { left: 22px; right: 22px; gap: 10px; }
   .thank-button, .try-button { font-size: 14px; }
 }
 @media (max-width: 350px) {
@@ -445,63 +471,51 @@ img { display: block; max-width: 100%; }
   .note-mascot { width: 84px; }
   .packing-receipt { padding-left: 20px; padding-right: 20px; }
   .packing-receipt .receipt-heading h2 { font-size: 26px; }
-  .receipt-heading img { width: 122px; height: 130px; }
-  .delivery-title { font-size: 17px; left: 12px; right: 12px; }
+  .packing-receipt .receipt-heading::after { width: 122px; height: 122px; }
   .delivery-copy { font-size: 15px; }
   .composer-icons { padding-left: 6px; padding-right: 6px; }
-  .receive-dialog { width: calc(100% - 24px); }
-  .receive-card { padding-left: 26px; padding-right: 26px; }
-  .receive-actions { left: 16px; right: 16px; gap: 8px; }
-  .thank-button { padding-left: 35px; font-size: 12px; }
-  .thank-button::before { width: 50px; }
+  .receive-card { padding-left: 20px; padding-right: 20px; }
+  .receive-actions { left: 20px; right: 20px; gap: 8px; }
+  .receive-card .receipt-heading h2 { max-width: calc(100% - 96px); }
+  .thank-button, .try-button { font-size: 12px; }
 }
 @media (max-height: 760px) {
   .packing-receipt { margin-top: 80px; height: min(541px, calc(100% - 239px)); padding-bottom: 28px; }
   .packing-receipt .packing-grid { flex-shrink: 1; margin-bottom: 24px; }
   .receipt-signature { margin-top: 20px; }
-  .delivery-card { margin-top: 52px; height: min(410px, calc(100% - 305px)); }
-  .delivery-copy { margin-top: 24px; }
+  .delivery-copy { margin-top: 24px; font-size: 17px; }
   .success-footer { padding-bottom: max(34px, var(--safe-bottom)); }
-  .receive-layer { padding-top: 24px; padding-bottom: 24px; }
-  .receive-card::before, .receive-card::after { top: 16.6%; bottom: 20.5%; }
   .receive-card .receipt-signature { margin-top: 18px; min-height: 60px; font-size: 18px; }
   .receive-card .receipt-signature time { font-size: 18px; }
-  .receive-gifts { max-height: 238px; }
-  .receive-present { padding-top: 24px; }
 }
 @media (max-height: 640px) {
-  .checkout-sheet[data-scheme='A1'].editing .checkout-scroll { padding-top: clamp(24px, calc(var(--visual-height, 100dvh) - 345px), 249px); }
-  .checkout-sheet[data-scheme='B1']:not(.keyboard-open) .checkout-emotion { top: -130px; height: 124px; }
-  .checkout-sheet[data-scheme='B1']:not(.keyboard-open) .note-mascot { height: 124px; }
-  .checkout-sheet[data-scheme='B1']:not(.keyboard-open) .checkout-emotion h2 { top: 38px; font-size: 19px; }
-  .checkout-sheet[data-scheme='B1']:not(.keyboard-open) #close-checkout { top: -140px; }
+  .checkout-sheet[data-scheme='B1']:not(.keyboard-open):not(.editing) .checkout-emotion { top: -130px; height: 124px; }
+  .checkout-sheet[data-scheme='B1']:not(.keyboard-open):not(.editing) .note-mascot { height: 124px; }
+  .checkout-sheet[data-scheme='B1']:not(.keyboard-open):not(.editing) .checkout-emotion h2 { top: 38px; font-size: 19px; }
+  .checkout-sheet[data-scheme='B1']:not(.keyboard-open):not(.editing) #close-checkout { top: -140px; }
   .packing-receipt { margin-top: 64px; height: calc(100% - 215px); padding-top: 32px; padding-bottom: 20px; }
   .packing-receipt > .receipt-heading { top: -66px; height: 110px; }
   .packing-receipt .packing-grid { margin-bottom: 14px; }
   .packing-receipt .receipt-signature { margin-top: 14px; }
   .receipt-note { max-height: 76px; overflow-y: auto; }
-  .delivery-card { margin-top: 26px; height: min(410px, calc(100% - 260px)); min-height: 140px; }
   .delivery-copy { margin-top: 20px; }
   .delivery-copy p { margin-top: 6px; }
   .success-footer { padding-top: 20px; }
+  .receive-card { padding-top: 72px; padding-bottom: 20px; }
   .receive-note { max-height: 72px; padding-top: 4px; padding-bottom: 12px; }
   .receive-note h3 { margin-bottom: 8px; }
   .receive-card .receipt-signature { margin-top: 12px; min-height: 48px; font-size: 16px; line-height: 20px; }
   .receive-card .receipt-signature time { font-size: 16px; }
   .receive-card .sender-figure { width: 45px; height: 60px; }
-  .receive-actions { bottom: 15%; }
-  .unwrap-button { height: 190px; }
-  .gift-box { transform: scale(.85); }
-  .receive-present h2 { margin-top: 12px; }
 }
 @media (max-height: 570px) {
-  .checkout-sheet[data-scheme='B1']:not(.keyboard-open) { height: calc(100% - 44px); }
-  .checkout-sheet[data-scheme='B1']:not(.keyboard-open) .checkout-scroll { overflow-y: auto; padding: 58px 18px 24px; }
-  .checkout-sheet[data-scheme='B1']:not(.keyboard-open) .checkout-emotion { display: none; }
-  .checkout-sheet[data-scheme='B1']:not(.keyboard-open) .note-card { margin-top: 0; }
-  .checkout-sheet[data-scheme='B1']:not(.keyboard-open) .gift-list { flex: 0 0 auto; overflow: visible; }
-  .checkout-sheet[data-scheme='B1']:not(.keyboard-open) #close-checkout { top: 16px; color: var(--ink); background: rgba(0, 0, 0, .04); }
-  .checkout-sheet[data-scheme='B1']:not(.keyboard-open) #close-checkout .icon { color: #68686d; }
+  .checkout-sheet[data-scheme='B1']:not(.keyboard-open):not(.editing) { height: calc(100% - 44px); }
+  .checkout-sheet[data-scheme='B1']:not(.keyboard-open):not(.editing) .checkout-scroll { overflow-y: auto; padding: 58px 18px 24px; }
+  .checkout-sheet[data-scheme='B1']:not(.keyboard-open):not(.editing) .checkout-emotion { display: none; }
+  .checkout-sheet[data-scheme='B1']:not(.keyboard-open):not(.editing) .note-card { margin-top: 0; }
+  .checkout-sheet[data-scheme='B1']:not(.keyboard-open):not(.editing) .gift-list { flex: 0 0 auto; overflow: visible; }
+  .checkout-sheet[data-scheme='B1']:not(.keyboard-open):not(.editing) #close-checkout { top: 16px; color: var(--ink); background: rgba(0, 0, 0, .04); }
+  .checkout-sheet[data-scheme='B1']:not(.keyboard-open):not(.editing) #close-checkout .icon { color: #68686d; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }

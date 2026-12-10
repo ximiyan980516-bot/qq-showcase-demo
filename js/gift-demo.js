@@ -155,8 +155,13 @@
   function setEditing(editing, focusInput) {
     var underlay = $('checkout-underlay');
     underlay.replaceChildren();
-    underlay.hidden = !editing || state.scheme !== 'A1';
+    underlay.hidden = !editing;
     if (!underlay.hidden) {
+      var sheetBounds = checkoutSheet.getBoundingClientRect();
+      var layerBounds = $('checkout-layer').getBoundingClientRect();
+      underlay.style.top = (sheetBounds.top - layerBounds.top) + 'px';
+      underlay.style.height = sheetBounds.height + 'px';
+      underlay.style.bottom = 'auto';
       var snapshot = checkoutSheet.cloneNode(true);
       snapshot.removeAttribute('id');
       snapshot.removeAttribute('role');
@@ -164,6 +169,7 @@
       snapshot.removeAttribute('tabindex');
       snapshot.querySelector('#close-checkout').remove();
       snapshot.querySelectorAll('[id]').forEach(function (node) { node.removeAttribute('id'); });
+      snapshot.querySelectorAll('label[for]').forEach(function (node) { node.removeAttribute('for'); });
       snapshot.inert = true;
       underlay.appendChild(snapshot);
     }
@@ -244,7 +250,7 @@
   function closeModal() {
     if (state.payPending || !state.modal) return;
     if (state.editing) {
-      if (state.scheme === 'B1') saveDraft();
+      if (state.scheme === 'B1' || window.matchMedia('(max-width: 600px), (hover: none) and (pointer: coarse)').matches) saveDraft();
       setEditing(false);
       $('edit-note').focus({ preventScroll: true });
       return;
@@ -264,6 +270,9 @@
     window.cancelAnimationFrame(confettiFrame);
     $('confetti').hidden = true;
     $('flying-gifts').replaceChildren();
+    $('receive-flying-gifts').replaceChildren();
+    $('receive-scene').hidden = true;
+    $('pack-top-card').hidden = true;
     return motionId;
   }
 
@@ -290,6 +299,96 @@
     }).join('');
   }
 
+  function renderTopCards(transaction) {
+    document.querySelectorAll('.top-card-content').forEach(function (content) {
+      var note = document.createElement('div');
+      note.className = 'top-card-note';
+      var title = document.createElement('strong');
+      title.className = 'top-card-title';
+      title.textContent = '你的专属QQ秀礼物';
+      var from = document.createElement('span');
+      from.className = 'top-card-from';
+      from.textContent = '给 ' + transaction.friend.name + '\n来自 沙拉酱';
+      note.append(title, from);
+      content.replaceChildren(note);
+    });
+  }
+
+  function boxMouth(scene, container) {
+    var mouth = scene.querySelector('.box-mouth').getBoundingClientRect();
+    var bounds = container.getBoundingClientRect();
+    return { x: mouth.left - bounds.left, y: mouth.top - bounds.top };
+  }
+
+  function createFlyingGift(container, product, size) {
+    var card = document.createElement('div');
+    card.className = 'flying-gift';
+    card.style.cssText = 'left:0;top:0;width:' + size + 'px;height:' + size + 'px;';
+    var image = document.createElement('img');
+    image.src = product.image;
+    image.alt = '';
+    card.appendChild(image);
+    container.appendChild(card);
+    return card;
+  }
+
+  function stagger(index, count, span) {
+    return count > 1 ? index * span / (count - 1) : 0;
+  }
+
+  function flightFrames(start, end, bend) {
+    return Array.from({ length: 33 }, function (_, index) {
+      var t = index / 32;
+      var u = 1 - t;
+      var x = u * u * start.x + 2 * u * t * bend.x + t * t * end.x;
+      var y = u * u * start.y + 2 * u * t * bend.y + t * t * end.y;
+      var scale = start.scale + (end.scale - start.scale) * t;
+      var angle = start.angle + (end.angle - start.angle) * t;
+      var fadeEnd = end.fadeEnd || 1;
+      var fadeStart = end.fadeStart === undefined ? .86 : end.fadeStart;
+      var opacity = Math.max(0, Math.min(start.opacity === 0 ? t / .16 : 1,
+        end.opacity === 0 ? (fadeEnd - t) / (fadeEnd - fadeStart) : 1));
+      return { offset: t, opacity: opacity,
+        transform: 'perspective(900px) translate(' + x + 'px,' + y + 'px) rotateZ(' + angle + 'deg) rotateY(' + (index === 0 || index === 32 ? 0 : Math.sin(t * Math.PI) * 8) + 'deg) scale(' + scale + ')' };
+    });
+  }
+
+  async function morphGift(scene, card, toCard, fastPacking) {
+    var box = scene.querySelector('.morph-box');
+    card.hidden = false;
+    var boxRect = box.getBoundingClientRect();
+    var cardRect = card.getBoundingClientRect();
+    var dx = boxRect.left + boxRect.width / 2 - cardRect.left - cardRect.width / 2;
+    var dy = boxRect.top + boxRect.height / 2 - cardRect.top - cardRect.height / 2;
+    var sx = boxRect.width * .82 / cardRect.width;
+    var sy = boxRect.height * .82 / cardRect.height;
+    var cardFrames = [];
+    var boxFrames = [];
+    for (var index = 0; index <= 48; index += 1) {
+      var t = index / 48;
+      var progress = 1 + 1.6 * Math.pow(t - 1, 3) + .6 * Math.pow(t - 1, 2);
+      var p = toCard ? progress : 1 - progress;
+      var blend = Math.max(0, Math.min(1, (p - .12) / .48));
+      blend = blend * blend * (3 - 2 * blend);
+      var arc = Math.sin(Math.max(0, Math.min(1, p)) * Math.PI) * 22;
+      cardFrames.push({ offset: t, opacity: blend,
+        transform: 'perspective(1000px) translate(' + (dx * (1 - p)) + 'px,' + (dy * (1 - p) - arc) + 'px) rotateX(' + (58 * (1 - p)) + 'deg) rotateZ(' + (-14 * (1 - p)) + 'deg) scale(' + (sx + (1 - sx) * p) + ',' + (sy + (1 - sy) * p) + ')' });
+      boxFrames.push({ offset: t, opacity: 1 - blend,
+        transform: 'perspective(1000px) translate(' + (-dx * p) + 'px,' + (-dy * p - arc) + 'px) rotateX(' + (48 * p) + 'deg) rotateZ(' + (-14 * p) + 'deg) scale(' + (1 - p * .18) + ')' });
+    }
+    var content = card.querySelector('.top-card-note');
+    var duration = fastPacking ? 560 : (toCard ? 1040 : 940);
+    animate(content, toCard ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 1 }, { opacity: 0 }], fastPacking ? 280 : (toCard ? 500 : 260), 'cubic-bezier(.16,1,.3,1)', toCard ? (fastPacking ? 170 : 360) : 0);
+    scene.querySelectorAll('.rainbow-beams, .rainbow-ribbon').forEach(function (node, index) {
+      animate(node, toCard ? [{ opacity: 1 }, { opacity: 0 }] : [{ opacity: 0 }, { opacity: 1 }], fastPacking ? 300 : (toCard ? 520 : 740), 'cubic-bezier(.16,1,.3,1)', toCard ? index * 30 : 180 + index * 70);
+    });
+    var results = await Promise.all([
+      animate(card, cardFrames, duration, 'linear'),
+      animate(box, boxFrames, duration, 'linear')
+    ]);
+    return results.every(Boolean);
+  }
+
   function setReceiptNote(prefix, transaction) {
     $(prefix + '-note-title').textContent = transaction.noteTitle;
     $(prefix + '-note-title').hidden = !transaction.noteTitle;
@@ -309,83 +408,67 @@
     state.balance -= transaction.amount;
     state.selected.clear();
     state.transaction = transaction;
+    renderTopCards(transaction);
     state.payPending = false;
     state.note = '';
     state.noteTitle = '';
     renderProducts();
     syncSummary();
+    $('pack-screen').dataset.stage = 'burst';
     activateView('pack');
-    $('pack-screen').dataset.stage = 'list';
     $('pack-title').textContent = '支付成功！你的礼物正在打包中';
-    renderReceipt($('packing-gifts'), transaction.products);
-    setReceiptNote('pack', transaction);
     history.replaceState({ giftDemo: 'success' }, '');
     await runPacking(token, transaction);
   }
 
   async function runPacking(token, transaction) {
     var screen = $('pack-screen');
-    var receipt = $('packing-receipt');
+    var scene = $('pack-scene');
     if (reducedMotion.matches) {
-      if (await delay(300) && token === motionId) showSuccess(false);
+      if (await delay(180) && token === motionId) showSuccess(false);
       return;
     }
-    animate(receipt, [{ opacity: 0, transform: 'translateY(45px) rotate(-3deg)' }, { opacity: 1, transform: 'translateY(0) rotate(-1deg)' }], 650);
-    if (!await delay(1400) || token !== motionId) return;
-    var bounds = app.getBoundingClientRect();
-    var tiles = Array.from($('packing-gifts').children);
+    var bounds = screen.getBoundingClientRect();
     var size = transaction.products.length > 6 ? 50 : 70;
-    var cards = transaction.products.map(function (p, index) {
-      var rect = tiles[index].getBoundingClientRect();
-      var card = document.createElement('div');
-      card.className = 'flying-gift';
-      card.style.cssText = 'position:absolute;left:0;top:0;width:' + size + 'px;height:' + size + 'px;';
-      var image = document.createElement('img');
-      image.src = p.image;
-      image.alt = '';
-      card.appendChild(image);
-      $('flying-gifts').appendChild(card);
-      return { node: card, x: rect.left - bounds.left, y: rect.top - bounds.top,
-        skyX: bounds.width * ([.12, .64, .34][index % 3]),
-        skyY: bounds.height * (.13 + Math.floor(index / 3) * .065), angle: [-13, 12, -7][index % 3] };
+    var cards = transaction.products.map(function (product, index) {
+      var x = Math.min(bounds.width - size - 16, bounds.width * [.1, .67, .38][index % 3]);
+      var y = bounds.height * (.18 + Math.floor(index / 3) * .06);
+      var angle = [-14, 13, -8][index % 3];
+      return { node: createFlyingGift($('flying-gifts'), product, size), x: x, y: y, angle: angle };
     });
-    screen.dataset.stage = 'lift';
-    animate(receipt, [{ opacity: 1, transform: 'translateY(0) rotate(-1deg) scale(1)' }, { opacity: 0, transform: 'translateY(70px) rotate(4deg) scale(.82)' }], 850);
+    animate(scene, [{ opacity: .35 }, { opacity: 1 }], 180, 'cubic-bezier(.16,1,.3,1)');
     await Promise.all(cards.map(function (card, i) {
       return animate(card.node, [
-        { transform: 'translate(' + card.x + 'px,' + card.y + 'px) rotate(0deg) scale(1)', opacity: 1 },
-        { transform: 'translate(' + card.skyX + 'px,-130px) rotate(' + (card.angle * 2) + 'deg) scale(.8)', opacity: .5 }
-      ], 850, 'cubic-bezier(.55,0,.8,.45)', i * 30);
+        { opacity: 0, transform: 'translate(' + card.x + 'px,' + (card.y + 26) + 'px) rotate(' + (card.angle * 1.8) + 'deg) scale(.35)' },
+        { offset: .68, opacity: 1, transform: 'translate(' + card.x + 'px,' + (card.y - 6) + 'px) rotate(' + card.angle + 'deg) scale(1.12)' },
+        { opacity: 1, transform: 'translate(' + card.x + 'px,' + card.y + 'px) rotate(' + card.angle + 'deg) scale(1)' }
+      ], 280, 'cubic-bezier(.16,1,.3,1)', stagger(i, cards.length, 80));
     }));
     if (token !== motionId) return;
-    screen.dataset.stage = 'fall';
-    $('pack-title').textContent = '把心意，一起装进礼盒';
-    await Promise.all(cards.map(function (card, i) {
-      return animate(card.node, [
-        { transform: 'translate(' + card.skyX + 'px,-130px) rotate(' + (card.angle * 2) + 'deg) scale(.8)', opacity: 0 },
-        { offset: .7, transform: 'translate(' + card.skyX + 'px,' + (card.skyY + 12) + 'px) rotate(' + card.angle + 'deg) scale(1)', opacity: 1 },
-        { transform: 'translate(' + card.skyX + 'px,' + card.skyY + 'px) rotate(' + card.angle + 'deg) scale(1)', opacity: 1 }
-      ], 1050, 'cubic-bezier(.18,.7,.28,1)', i * 65);
-    }));
-    if (!await delay(350) || token !== motionId) return;
     screen.dataset.stage = 'gather';
-    var figure = screen.querySelector('.pack-figure');
-    var figureRect = figure.getBoundingClientRect();
-    var boxX = figureRect.left - bounds.left + figureRect.width * .52 - size / 2;
-    var boxY = figureRect.top - bounds.top + figureRect.height * .42 - size / 2;
+    var mouth = boxMouth(scene, screen);
     await Promise.all(cards.map(function (card, i) {
-      return animate(card.node, [
-        { transform: 'translate(' + card.skyX + 'px,' + card.skyY + 'px) rotate(' + card.angle + 'deg) scale(1)', opacity: 1 },
-        { offset: .55, transform: 'translate(' + ((card.skyX + boxX) / 2) + 'px,' + (boxY - 65) + 'px) rotate(' + (-card.angle) + 'deg) scale(.7)', opacity: 1 },
-        { transform: 'translate(' + boxX + 'px,' + boxY + 'px) rotate(0deg) scale(.06)', opacity: 0 }
-      ], 780, 'cubic-bezier(.4,0,.25,1)', i * 60);
+      return animate(card.node, flightFrames(
+        { x: card.x, y: card.y, scale: 1, angle: card.angle, opacity: 1 },
+        { x: mouth.x - size / 2, y: mouth.y - size / 2, scale: .06, angle: 0, opacity: 0 },
+        { x: mouth.x - size / 2 + card.angle * 2, y: card.y + (mouth.y - card.y) * .12 }
+      ), 430, 'cubic-bezier(.58,0,.86,.38)', stagger(i, cards.length, 90));
     }));
     if (token !== motionId) return;
-    screen.dataset.stage = 'seal';
+    screen.dataset.stage = 'impact';
     $('pack-title').textContent = '礼物打包好啦';
-    animate(figure, [{ transform: 'translateX(-50%) scale(1)' }, { offset: .4, transform: 'translateX(-50%) scale(.94,1.04)' }, { transform: 'translateX(-50%) scale(1)' }], 550);
-    burstConfetti(45);
-    if (await delay(720) && token === motionId) showSuccess(true);
+    burstConfetti(32);
+    await animate(scene.querySelector('.morph-box'), [
+      { transform: 'scale(1)' },
+      { offset: .36, transform: 'scale(1.09,.94)' },
+      { offset: .72, transform: 'scale(.98,1.03)' },
+      { transform: 'scale(1)' }
+    ], 180, 'cubic-bezier(.22,.8,.24,1)');
+    if (token !== motionId) return;
+    screen.dataset.stage = 'morph';
+    animate($('pack-title'), [{ opacity: 1, transform: 'translateY(0)' }, { opacity: 0, transform: 'translateY(-10px)' }], 180);
+    if (!await morphGift(scene, $('pack-top-card'), true, true) || token !== motionId) return;
+    showSuccess(false);
   }
 
   function showSuccess(withArrival) {
@@ -394,11 +477,17 @@
     activateView('success');
     syncFriend(state.transaction.friend);
     history.replaceState({ giftDemo: 'success' }, '');
-    if (withArrival && !reducedMotion.matches) {
-      animate($('success-screen').querySelector('.delivery-card'), [
-        { opacity: 0, transform: 'translateY(34px) rotate(4deg) scale(.92)' },
+    if (!reducedMotion.matches) {
+      if (withArrival) animate($('success-screen').querySelector('.delivery-card'), [
+        { opacity: 0, transform: 'translateY(24px) rotate(2deg) scale(.96)' },
         { opacity: 1, transform: 'translateY(0) rotate(0deg) scale(1)' }
-      ], 700);
+      ], 620, 'cubic-bezier(.16,1,.3,1)');
+      animate($('success-screen').querySelector('.delivery-copy'), [
+        { opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'translateY(0)' }
+      ], 540, 'cubic-bezier(.16,1,.3,1)', 70);
+      animate($('success-screen').querySelector('.success-footer'), [
+        { opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'translateY(0)' }
+      ], 480, 'cubic-bezier(.16,1,.3,1)', 180);
     }
   }
 
@@ -424,6 +513,24 @@
     if (!fromHistory) history.pushState({ giftDemo: 'chat' }, '');
   }
 
+  function renderCelebration() {
+    var container = $('receive-celebration');
+    if (container.childElementCount) return;
+    var colors = ['#FFCC4D', '#FFA4D4', '#83E7F0', '#B798F8'];
+    var pieces = [
+      [8, -10, -24], [27, -12, 19], [48, -8, 36], [66, -11, -18],
+      [100, 8, 30], [-2, 25, -35], [100, 26, 22], [0, 40, 12],
+      [100, 54, -26], [0, 70, 32], [100, 85, -12], [7, 98, -28],
+      [21, 103, 17], [44, 105, -32], [68, 102, 24], [92, 99, -16]
+    ];
+    pieces.forEach(function (piece, index) {
+      var node = document.createElement('i');
+      node.className = index % 3 === 0 ? 'celebration-streamer' : 'celebration-confetti';
+      node.style.cssText = '--piece-x:' + piece[0] + '%;--piece-y:' + piece[1] + '%;--piece-turn:' + piece[2] + 'deg;--piece-color:' + colors[index % colors.length] + ';--piece-delay:' + index * 12 + 'ms;';
+      container.appendChild(node);
+    });
+  }
+
   function showReceive(fromHistory) {
     if (!state.transaction || state.modal) return;
     cancelMotion();
@@ -436,7 +543,10 @@
     $('unwrap-gift').disabled = false;
     $('thank-friend').disabled = !opened;
     $('try-gift').disabled = !opened;
+    renderTopCards(state.transaction);
+    renderCelebration();
     renderReceipt($('receive-gifts'), state.transaction.products);
+    $('receive-gifts').scrollTop = 0;
     setReceiptNote('receive', state.transaction);
     $('receive-layer').hidden = false;
     $('chat-screen').inert = true;
@@ -447,26 +557,72 @@
   async function unwrapGift() {
     if (!state.transaction || state.transaction.opened || $('receive-dialog').dataset.phase !== 'closed') return;
     var token = cancelMotion();
+    var dialog = $('receive-dialog');
+    var scene = $('receive-scene');
+    var receipt = $('receive-card');
     $('unwrap-gift').disabled = true;
-    $('receive-dialog').dataset.phase = 'opening';
-    var lid = $('receive-present').querySelector('.box-lid');
-    var bow = $('receive-present').querySelector('.box-bow');
-    animate(bow, [{ transform: 'translateY(0) scale(1)', opacity: 1 }, { transform: 'translateY(-80px) rotate(25deg) scale(.7)', opacity: 0 }], 750);
-    await animate(lid, [
-      { transform: 'translateY(0) rotate(0deg)', opacity: 1 },
-      { offset: .3, transform: 'translateY(-10px) rotate(-4deg)', opacity: 1 },
-      { transform: 'translateY(-95px) rotate(-22deg)', opacity: 0 }
-    ], 850);
-    if (token !== motionId || state.modal !== 'receive') return;
+    if (reducedMotion.matches) {
+      finishOpening();
+      return;
+    }
+    dialog.dataset.phase = 'morph';
+    scene.hidden = false;
+    if (!await morphGift(scene, $('receive-top-card'), false) || token !== motionId || state.modal !== 'receive') return;
     $('receive-present').hidden = true;
-    $('receive-card').hidden = false;
-    burstConfetti(100);
-    await animate($('receive-card'), [
-      { opacity: 0, transform: 'translateY(80px) scale(.5) rotate(-5deg)' },
-      { offset: .75, opacity: 1, transform: 'translateY(-6px) scale(1.025) rotate(1deg)' },
-      { opacity: 1, transform: 'translateY(0) scale(1) rotate(0deg)' }
-    ], 950);
+    dialog.dataset.phase = 'fly';
+    var bounds = dialog.getBoundingClientRect();
+    var mouth = boxMouth(scene, dialog);
+    var size = state.transaction.products.length > 6 ? 50 : 70;
+    var startX = mouth.x - size / 2;
+    var startY = mouth.y - size / 2;
+    var cards = state.transaction.products.map(function (product, i) {
+      return { node: createFlyingGift($('receive-flying-gifts'), product, size),
+        x: bounds.width * [.1, .67, .38][i % 3],
+        y: bounds.height * (.18 + Math.floor(i / 3) * .06), angle: [-11, 10, -6][i % 3] };
+    });
+    burstConfetti(70);
+    await Promise.all(cards.map(function (card, i) {
+      return animate(card.node, flightFrames(
+        { x: startX, y: startY, scale: .06, angle: 0, opacity: 0 },
+        { x: card.x, y: card.y, scale: 1, angle: card.angle, opacity: 1 },
+        { x: startX + card.angle * 3, y: card.y - 40 }
+      ), 900, 'cubic-bezier(.16,1,.3,1)', stagger(i, cards.length, 200));
+    }));
+    if (!await delay(180) || token !== motionId || state.modal !== 'receive') return;
+    dialog.dataset.phase = 'reveal';
+    receipt.hidden = false;
+    var gridRect = $('receive-gifts').getBoundingClientRect();
+    var tiles = Array.from($('receive-gifts').children);
+    var destinations = tiles.map(function (tile) {
+      var rect = tile.querySelector('img').getBoundingClientRect();
+      return { x: rect.left - bounds.left + (rect.width - size) / 2,
+        y: Math.min(rect.top - bounds.top + (rect.height - size) / 2, gridRect.bottom - bounds.top - size),
+        scale: rect.width / size, visible: rect.top < gridRect.bottom && rect.bottom > gridRect.top };
+    });
+    animate(scene, [{ opacity: 1, transform: 'translateY(0)' }, { opacity: 0, transform: 'translateY(22px)' }], 640, 'cubic-bezier(.4,0,.2,1)');
+    var reveals = [animate(receipt, [
+      { opacity: 0, transform: 'perspective(1000px) translateY(26px) rotateX(4deg) scale(.97)' },
+      { opacity: 1, transform: 'perspective(1000px) translateY(0) rotateX(0deg) scale(1)' }
+    ], 700, 'cubic-bezier(.16,1,.3,1)')];
+    receipt.querySelectorAll('.receipt-heading, .receive-note, .receipt-signature, .receive-actions').forEach(function (node, i) {
+      reveals.push(animate(node, [{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'translateY(0)' }],
+        460, 'cubic-bezier(.16,1,.3,1)', 160 + i * 100));
+    });
+    tiles.forEach(function (tile, i) {
+      reveals.push(animate(tile, [{ opacity: 0 }, { opacity: 1 }], 220, 'ease-out', 620 + stagger(i, tiles.length, 160)));
+    });
+    await Promise.all(reveals.concat(cards.map(function (card, i) {
+      var target = destinations[i];
+      return animate(card.node, flightFrames(
+        { x: card.x, y: card.y, scale: 1, angle: card.angle, opacity: 1 },
+        { x: target.x, y: target.y, scale: target.scale, angle: 0, opacity: 0,
+          fadeStart: target.visible ? .86 : .3, fadeEnd: target.visible ? 1 : .65 },
+        { x: target.x + card.angle * 2, y: Math.min(card.y, target.y) - 20 }
+      ), 860, 'cubic-bezier(.4,0,.2,1)', stagger(i, cards.length, 160));
+    })));
     if (token !== motionId || state.modal !== 'receive') return;
+    $('receive-flying-gifts').replaceChildren();
+    scene.hidden = true;
     finishOpening();
   }
 
@@ -598,8 +754,13 @@
       setEditing(true);
     });
   });
-  noteInput.addEventListener('input', function () { syncCounter(); if (state.scheme === 'B1') saveDraft(); });
-  noteTitleInput.addEventListener('input', function () { if (state.scheme === 'B1') saveDraft(); });
+  noteInput.addEventListener('input', function () {
+    syncCounter();
+    if (state.scheme === 'B1' || window.matchMedia('(max-width: 600px), (hover: none) and (pointer: coarse)').matches) saveDraft();
+  });
+  noteTitleInput.addEventListener('input', function () {
+    if (state.scheme === 'B1' || window.matchMedia('(max-width: 600px), (hover: none) and (pointer: coarse)').matches) saveDraft();
+  });
   $('save-note').addEventListener('click', function () { saveDraft(); setEditing(false); $('edit-note').focus({ preventScroll: true }); });
   $('cancel-note').addEventListener('click', function () {
     if (state.draftBefore) { state.note = state.draftBefore.note; state.noteTitle = state.draftBefore.title; }
@@ -703,7 +864,7 @@
   if (reducedMotion.addEventListener) reducedMotion.addEventListener('change', function () {
     if (!reducedMotion.matches) return;
     if (state.view === 'pack') showSuccess(false);
-    else if (state.modal === 'receive' && $('receive-dialog').dataset.phase === 'opening') { cancelMotion(); finishOpening(); }
+    else if (state.modal === 'receive' && ['morph', 'fly', 'reveal'].indexOf($('receive-dialog').dataset.phase) !== -1) { cancelMotion(); finishOpening(); }
   });
   document.querySelectorAll('[data-letter-date]').forEach(function (node) { node.textContent = new Date().toLocaleDateString('zh-CN').replace(/\//g, '.'); });
   $('demo-controls').open = !window.matchMedia('(max-width: 600px)').matches;

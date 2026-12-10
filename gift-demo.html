@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#fffbe8">
   <title>QQ 秀 · 好友送礼 Demo</title>
-  <link rel="stylesheet" href="css/gift-demo.css?v=20261210-keyboard-actions">
-  <script src="js/gift-demo.js?v=20261210-edit-keyboard" defer></script>
+  <link rel="stylesheet" href="css/gift-demo.css?v=20261210-immersive-editor">
+  <script src="js/gift-demo.js?v=20261210-immersive-editor" defer></script>
 </head>
 <body>
   <svg class="svg-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -57,8 +57,8 @@
             <div class="letter-card">
               <span class="paper-pattern" aria-hidden="true"></span><span class="paper-stamp" aria-hidden="true"></span>
               <img class="paperclip" src="assets/gift-demo/design/Subtract_02aae29c.png" alt=""><img class="paper-star" src="assets/gift-demo/design/Star_41_7ff1a442.svg" alt="">
-              <img class="note-recipient-figure" data-friend-figure src="assets/CodeBuddyAssets/312_397317/583.png" alt=""><img class="note-editor-mascot" src="assets/CodeBuddyAssets/312_397317/508.png" alt="">
-              <strong class="letter-address" data-friend-name>咕噜杏仁</strong>
+              <img class="note-recipient-figure" data-friend-figure src="assets/CodeBuddyAssets/312_397317/583.png" alt=""><img class="note-editor-mascot" src="assets/CodeBuddyAssets/312_397317/550.png" alt="">
+              <strong class="letter-address">To <span data-friend-name>咕噜杏仁</span></strong>
               <button class="note-preview" type="button" id="edit-note" aria-label="编辑送礼留言"><span id="note-preview"></span><svg class="icon"><use href="#i-edit"/></svg></button>
               <div id="note-editor" hidden>
                 <label class="sr-only" for="note-title-input">祝福标题，最多 16 字</label><input id="note-title-input" class="letter-title-input" type="text" maxlength="16" placeholder="祝福标题（选填）">
@@ -66,7 +66,7 @@
                 <div class="note-editor-meta"><span id="note-counter">0 / 32</span></div>
                 <div class="editor-actions"><button id="cancel-note" class="text-button" type="button">取消</button><button id="save-note" class="small-primary" type="button">完成</button></div>
               </div>
-              <div class="letter-signature"><span>来自 <span class="sender-name">沙拉酱</span><br><time data-letter-date></time></span></div>
+              <div class="letter-signature"><span><span class="sender-name">沙拉酱</span><br><time data-letter-date></time></span></div>
             </div>
           </section>
           <div class="gift-list-heading"><h3>确认礼物</h3><span class="balance"><img src="assets/gift-demo/design/小尺寸钻石_02aa04c4.svg" alt="钻石"><span data-balance>1280</span><button class="balance-add" type="button" aria-label="增加模拟余额">+</button></span></div>
@@ -78,25 +78,21 @@
 
     <div id="friend-layer" class="modal-layer" hidden><button class="backdrop" id="friend-backdrop" type="button" aria-label="取消切换好友" tabindex="-1"></button><section class="friend-sheet" role="dialog" aria-modal="true" aria-labelledby="friend-title" tabindex="-1"><header class="sheet-header"><h2 id="friend-title">送给哪位好友？</h2><button id="close-friends" type="button" class="icon-button muted" aria-label="关闭好友选择"><svg class="icon"><use href="#i-close"/></svg></button></header><div id="friend-list"></div></section></div>
 
-    <section id="pack-screen" class="pack-screen" hidden data-stage="list" aria-labelledby="pack-title" tabindex="-1">
+    <section id="pack-screen" class="pack-screen" hidden data-stage="burst" aria-labelledby="pack-title" tabindex="-1">
       <div class="status-bar" aria-hidden="true"><b>9:00</b><span class="status-icons"><i class="signal"></i><i class="wifi"></i><i class="battery"></i></span></div>
       <button id="skip-packing" class="icon-button screen-close" type="button" aria-label="跳过打包动画，查看投递结果"><svg class="icon"><use href="#i-close"/></svg></button>
       <h2 id="pack-title" class="pack-title" role="status" aria-live="polite">支付成功！你的礼物正在打包中</h2>
-      <div id="packing-receipt" class="packing-receipt letter-sheet">
-        <div class="receipt-heading"><h2>给<span data-friend-name>咕噜杏仁</span>的<br>礼物清单</h2><img src="assets/CodeBuddyAssets/312_397317/508.png" alt=""></div>
-        <div id="packing-gifts" class="packing-grid"></div>
-        <div class="receipt-note"><h3 id="pack-note-title"></h3><p id="pack-note"></p></div>
-        <div class="receipt-signature">来自 <span class="sender-name">沙拉酱</span><br><time data-letter-date></time></div>
-      </div>
-      <div id="pack-scene" class="pack-scene" aria-hidden="true"><div class="rainbow-beams"><i></i><i></i><i></i><i></i><i></i></div><img class="pack-figure" src="assets/CodeBuddyAssets/312_397317/597.png" alt=""><div class="pack-glow"></div></div>
+      <div id="pack-scene" class="pack-scene gift-scene" aria-hidden="true"><div class="rainbow-beams"></div><div class="rainbow-ribbon"></div><div class="morph-box"><img class="gift-box-art" src="assets/gift-demo/design/image_2a1dee55.png" alt=""><span class="box-mouth"></span></div></div>
+      <div id="pack-top-card" class="pack-top-card gift-top-card" aria-hidden="true" hidden><div class="top-card-content"></div></div>
       <div id="flying-gifts" class="flying-gifts" aria-hidden="true"></div>
     </section>
 
     <section id="success-screen" class="success-screen" hidden aria-labelledby="success-title" tabindex="-1">
       <div class="status-bar" aria-hidden="true"><b>9:00</b><span class="status-icons"><i class="signal"></i><i class="wifi"></i><i class="battery"></i></span></div>
       <button id="close-success" class="icon-button screen-close" type="button" aria-label="回到赠送商城"><svg class="icon"><use href="#i-close"/></svg></button>
-      <div class="delivery-card"><h2 class="delivery-title" id="success-title">QQ秀礼物投递成功</h2></div>
-      <div class="delivery-copy"><strong>好友将立即收到你的礼物</strong><p>可去聊天窗口查看</p></div>
+      <h2 class="sr-only" id="success-title">QQ秀礼物投递成功</h2>
+      <div class="delivery-card gift-top-card"><div class="top-card-content"></div></div>
+      <div class="delivery-copy"><strong>投递成功！好友立即收到你的礼物</strong><p>可去聊天窗口查看</p></div>
       <footer class="success-footer"><button id="go-chat" type="button" class="primary-button">去聊天</button></footer>
     </section>
 
@@ -111,10 +107,13 @@
       <button class="backdrop" id="receive-backdrop" type="button" aria-label="关闭礼物" tabindex="-1"></button>
       <section class="receive-dialog" id="receive-dialog" role="dialog" aria-modal="true" aria-label="对方视角拆礼物" tabindex="-1" data-phase="closed">
         <button id="close-receive" class="icon-button receive-close" type="button" aria-label="关闭礼物，返回模拟聊天"><svg class="icon"><use href="#i-close"/></svg></button>
-        <div id="receive-present" class="receive-present"><h2>有一份礼物等你拆开</h2><button id="unwrap-gift" class="unwrap-button" type="button" aria-label="拆开礼盒"><span class="gift-box" aria-hidden="true"><span class="box-body"></span><span class="box-lid"></span><span class="box-ribbon"></span><span class="box-bow"></span></span></button><p>点击礼盒，收下这份心意</p></div>
+        <div id="receive-present" class="receive-present"><div id="receive-top-card" class="receive-top-card gift-top-card"><div class="top-card-content"></div><button id="unwrap-gift" class="unwrap-button" type="button" aria-label="拆开礼盒">拆礼物</button></div></div>
+        <div id="receive-scene" class="receive-scene gift-scene" aria-hidden="true" hidden><div class="rainbow-beams"></div><div class="rainbow-ribbon"></div><div class="morph-box"><img class="gift-box-art" src="assets/gift-demo/design/image_2a1dee55.png" alt=""><span class="box-mouth"></span></div></div>
+        <div id="receive-flying-gifts" class="flying-gifts" aria-hidden="true"></div>
         <div id="receive-card" class="receive-card letter-sheet" hidden>
           <span class="receive-decorations" aria-hidden="true"></span>
-          <div class="receipt-heading"><h2 data-friend-name>咕噜杏仁</h2></div>
+          <span id="receive-celebration" class="receive-celebration" aria-hidden="true"></span>
+          <div class="receipt-heading"><h2>To <span data-friend-name>咕噜杏仁</span></h2></div>
           <div class="receive-note"><h3 id="receive-note-title"></h3><p id="receive-note"></p></div>
           <div id="receive-gifts" class="receive-gifts packing-grid"></div>
           <div class="receipt-signature">来自 <span class="sender-name">沙拉酱</span><br><time data-letter-date></time><img class="sender-figure" src="assets/CodeBuddyAssets/312_397317/508.png" alt=""></div>
