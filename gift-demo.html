@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fffbe8">
+  <title>QQ 秀 · 好友送礼 Demo</title>
+  <link rel="stylesheet" href="css/gift-demo.css?v=20261210-edit-keyboard">
+  <script src="js/gift-demo.js?v=20261210-edit-keyboard" defer></script>
+</head>
+<body>
+  <svg class="svg-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="m15 4-8 8 8 8"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="m15 4 5 5M4 20l5-1L20 8a2.1 2.1 0 0 0-4-4L5 15l-1 5Z"/></symbol>
+    <symbol id="i-switch" viewBox="0 0 24 24"><path d="M4 8h15l-4-4M20 16H5l4 4"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2 2.8 6.8L22 12l-7.2 2.8L12 22l-2.8-7.2L2 12l7.2-3.2Z"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M6 12h12M12 6v12"/></symbol>
+    <symbol id="i-smile" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 14q4 5 8 0M8 8v1M16 8v1"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="m4 17 6-6 5 5 3-3 3 4"/><circle cx="16" cy="8" r="1"/></symbol>
+  </svg>
+  <details class="demo-controls" id="demo-controls" open>
+    <summary>对比方案与演示说明</summary>
+    <header class="demo-toolbar">
+      <strong>QQ 秀 · 好友送礼</strong>
+      <nav class="scheme-switch" aria-label="对比送礼确认方案"><button type="button" data-scheme="A1" aria-pressed="true" class="active">A1 沉浸留言</button><button type="button" data-scheme="B1" aria-pressed="false">B1 同屏留言</button></nav>
+    </header>
+    <p class="demo-notice" id="demo-notice">本地演示，不真实扣费、发送或换装；手机端在页面下方切换方案</p>
+  </details>
+  <main class="phone" id="app" data-scheme="A1">
+    <section id="shop" class="shop" aria-label="挑选礼物">
+      <div class="status-bar" aria-hidden="true"><b>9:00</b><span class="status-icons"><i class="signal"></i><i class="wifi"></i><i class="battery"></i></span></div>
+      <header class="shop-nav"><a class="icon-button" href="index.html" aria-label="返回穿搭广场"><svg class="icon"><use href="#i-back"/></svg></a><span class="nav-spacer"></span><span class="balance"><img src="assets/gift-demo/design/小尺寸钻石_02aa04c4.svg" alt="钻石"><span data-balance>1280</span><button class="balance-add" type="button" aria-label="增加模拟余额">+</button></span><button class="my-button" id="my-gifts" type="button">我的</button></header>
+      <section class="recipient-hero">
+        <div class="hero-copy"><div class="hero-title-row"><h1>给<span data-friend-name>咕噜杏仁</span></h1><button id="change-friend" class="change-friend" type="button"><svg class="icon"><use href="#i-switch"/></svg>换好友</button></div><p>选一份礼物吧！</p></div>
+        <div class="hero-stage"><img class="friend-figure hero-figure" data-friend-figure src="assets/CodeBuddyAssets/312_397317/583.png" alt="咕噜杏仁的当前 QQ 秀"></div>
+      </section>
+      <section class="shop-catalog">
+        <nav class="category-tabs" aria-label="礼物类型" id="category-tabs"><button class="active" type="button" data-category="精选" aria-pressed="true">精选</button><button type="button" data-category="形象" aria-pressed="false">形象</button><button type="button" data-category="动作" aria-pressed="false">动作</button><button type="button" data-category="背景" aria-pressed="false">背景</button><button class="catalog-search" id="catalog-search" type="button" aria-label="查找礼物"><img src="assets/gift-demo/design/image_02aa573f.svg" alt=""></button></nav>
+        <div class="filter-tabs" id="filter-tabs" aria-label="礼物主题"><button class="active" type="button" data-filter="全部" aria-pressed="true">上新</button><button type="button" data-filter="古风" aria-pressed="false">古风灵韵</button><button type="button" data-filter="萌宠" aria-pressed="false">萌宠派对</button><button type="button" data-filter="套装" aria-pressed="false">热卖套装</button><button type="button" data-filter="动作" aria-pressed="false">热卖动作</button><button type="button" data-filter="鞋子" aria-pressed="false">鞋子</button><button type="button" data-filter="配饰" aria-pressed="false">配饰</button></div>
+        <div class="product-grid" id="product-grid"></div>
+      </section>
+      <footer class="shop-footer"><button type="button" id="open-bag" class="bag-summary" aria-label="查看已选礼物"><span class="bag-icon"><img src="assets/gift-demo/design/image_02aa5f9e.png" alt=""><b id="bag-count">1</b></span><strong class="price"><img src="assets/gift-demo/design/小尺寸钻石_02aa04c4.svg" alt="钻石"><span id="shop-total">180</span></strong></button><button id="checkout-button" class="primary-button" type="button">选好啦</button></footer>
+    </section>
+
+    <div id="checkout-layer" class="modal-layer" hidden>
+      <div id="checkout-underlay" class="checkout-underlay" aria-hidden="true" inert hidden></div>
+      <button class="backdrop" type="button" id="checkout-backdrop" aria-label="返回挑选礼物" tabindex="-1"></button>
+      <section class="checkout-sheet" id="checkout-sheet" data-scheme="A1" role="dialog" aria-modal="true" aria-label="确认礼物" tabindex="-1">
+        <button id="close-checkout" class="icon-button muted" type="button" aria-label="返回挑选礼物"><svg class="icon"><use href="#i-close"/></svg></button>
+        <div class="checkout-scroll" id="checkout-scroll">
+          <div class="checkout-emotion"><h2>给好友带句话吧！</h2><img class="note-mascot" data-note-mascot src="assets/CodeBuddyAssets/312_397317/566.png" alt=""></div>
+          <section class="note-card" id="note-card">
+            <div class="note-card-top"><h2>给 <span data-friend-name>咕噜杏仁</span> 带句话</h2><button id="edit-note-button" type="button" aria-label="编辑留言"><svg class="icon" aria-hidden="true"><use href="#i-edit"/></svg></button></div>
+            <div class="letter-card">
+              <span class="paper-pattern" aria-hidden="true"></span><span class="paper-stamp" aria-hidden="true"></span>
+              <img class="paperclip" src="assets/gift-demo/design/Subtract_02aae29c.png" alt=""><img class="paper-star" src="assets/gift-demo/design/Star_41_7ff1a442.svg" alt="">
+              <img class="note-recipient-figure" data-friend-figure src="assets/CodeBuddyAssets/312_397317/583.png" alt=""><img class="note-editor-mascot" src="assets/CodeBuddyAssets/312_397317/508.png" alt="">
+              <strong class="letter-address" data-friend-name>咕噜杏仁</strong>
+              <button class="note-preview" type="button" id="edit-note" aria-label="编辑送礼留言"><span id="note-preview"></span><svg class="icon"><use href="#i-edit"/></svg></button>
+              <div id="note-editor" hidden>
+                <label class="sr-only" for="note-title-input">祝福标题，最多 16 字</label><input id="note-title-input" class="letter-title-input" type="text" maxlength="16" placeholder="祝福标题（选填）">
+                <label class="sr-only" for="note-input">给好友的留言，最多 32 字</label><textarea id="note-input" inputmode="text" enterkeyhint="done" maxlength="32" rows="3" placeholder="写下想对 TA 说的话…"></textarea>
+                <div class="note-editor-meta"><span id="note-counter">0 / 32</span></div>
+                <div class="editor-actions"><button id="cancel-note" class="text-button" type="button">取消</button><button id="save-note" class="small-primary" type="button">完成</button></div>
+              </div>
+              <div class="letter-signature"><span>来自 <span class="sender-name">沙拉酱</span><br><time data-letter-date></time></span></div>
+            </div>
+          </section>
+          <div class="gift-list-heading"><h3>确认礼物</h3><span class="balance"><img src="assets/gift-demo/design/小尺寸钻石_02aa04c4.svg" alt="钻石"><span data-balance>1280</span><button class="balance-add" type="button" aria-label="增加模拟余额">+</button></span></div>
+          <div class="gift-list" id="gift-list"></div>
+        </div>
+        <footer class="checkout-footer" id="checkout-footer"><div class="checkout-payment-row"><div class="checkout-total"><span class="bag-icon"><img src="assets/gift-demo/design/image_02aa5f9e.png" alt=""><b id="gift-list-count">1</b></span><strong class="price"><img src="assets/gift-demo/design/小尺寸钻石_02aa04c4.svg" alt="钻石"><span id="checkout-total">180</span></strong></div><button class="primary-button" type="button" id="pay-button">支付并赠送</button></div><p class="simulation-label sr-only">仅演示，不扣费、不发送</p></footer>
+      </section>
+    </div>
+
+    <div id="friend-layer" class="modal-layer" hidden><button class="backdrop" id="friend-backdrop" type="button" aria-label="取消切换好友" tabindex="-1"></button><section class="friend-sheet" role="dialog" aria-modal="true" aria-labelledby="friend-title" tabindex="-1"><header class="sheet-header"><h2 id="friend-title">送给哪位好友？</h2><button id="close-friends" type="button" class="icon-button muted" aria-label="关闭好友选择"><svg class="icon"><use href="#i-close"/></svg></button></header><div id="friend-list"></div></section></div>
+
+    <section id="pack-screen" class="pack-screen" hidden data-stage="list" aria-labelledby="pack-title" tabindex="-1">
+      <div class="status-bar" aria-hidden="true"><b>9:00</b><span class="status-icons"><i class="signal"></i><i class="wifi"></i><i class="battery"></i></span></div>
+      <button id="skip-packing" class="icon-button screen-close" type="button" aria-label="跳过打包动画，查看投递结果"><svg class="icon"><use href="#i-close"/></svg></button>
+      <h2 id="pack-title" class="pack-title" role="status" aria-live="polite">支付成功！你的礼物正在打包中</h2>
+      <div id="packing-receipt" class="packing-receipt letter-sheet">
+        <div class="receipt-heading"><h2>给<span data-friend-name>咕噜杏仁</span>的<br>礼物清单</h2><img src="assets/CodeBuddyAssets/312_397317/508.png" alt=""></div>
+        <div id="packing-gifts" class="packing-grid"></div>
+        <div class="receipt-note"><h3 id="pack-note-title"></h3><p id="pack-note"></p></div>
+        <div class="receipt-signature">来自 <span class="sender-name">沙拉酱</span><br><time data-letter-date></time></div>
+      </div>
+      <div id="pack-scene" class="pack-scene" aria-hidden="true"><div class="rainbow-beams"><i></i><i></i><i></i><i></i><i></i></div><img class="pack-figure" src="assets/CodeBuddyAssets/312_397317/597.png" alt=""><div class="pack-glow"></div></div>
+      <div id="flying-gifts" class="flying-gifts" aria-hidden="true"></div>
+    </section>
+
+    <section id="success-screen" class="success-screen" hidden aria-labelledby="success-title" tabindex="-1">
+      <div class="status-bar" aria-hidden="true"><b>9:00</b><span class="status-icons"><i class="signal"></i><i class="wifi"></i><i class="battery"></i></span></div>
+      <button id="close-success" class="icon-button screen-close" type="button" aria-label="回到赠送商城"><svg class="icon"><use href="#i-close"/></svg></button>
+      <div class="delivery-card"><h2 class="delivery-title" id="success-title">QQ秀礼物投递成功</h2></div>
+      <div class="delivery-copy"><strong>好友将立即收到你的礼物</strong><p>可去聊天窗口查看</p></div>
+      <footer class="success-footer"><button id="go-chat" type="button" class="primary-button">去聊天</button></footer>
+    </section>
+
+    <section id="chat-screen" class="chat-screen" hidden aria-label="模拟聊天对话" tabindex="-1">
+      <div class="status-bar" aria-hidden="true"><b>9:00</b><span class="status-icons"><i class="signal"></i><i class="wifi"></i><i class="battery"></i></span></div>
+      <header class="chat-nav"><button id="chat-back" class="icon-button" type="button" aria-label="返回上一页"><svg class="icon"><use href="#i-back"/></svg></button><div class="chat-friend"><strong data-friend-name>咕噜杏仁</strong><small>4G 在线</small></div><span class="chat-demo-label sr-only">模拟对话</span><span class="chat-settings" aria-hidden="true"><img src="assets/gift-demo/design/AIO设置_02ad115d.svg" alt=""></span></header>
+      <div class="chat-thread"><p class="chat-time">上午 10:23</p><div class="message-row incoming"><span class="message-bubble">圣诞节到啦</span></div><div class="message-row outgoing"><button id="chat-gift" class="message-card" type="button" aria-label="打开 QQ 秀礼物，体验对方拆礼物"><span class="message-card-title">送出一份QQ秀礼物</span><span class="message-card-footer" id="chat-gift-status">QQ秀礼物</span></button></div><div class="message-row incoming" id="thanks-message" hidden><span class="message-bubble">哇哦谢谢你！</span></div></div>
+      <div class="chat-composer"><input type="text" readonly aria-label="模拟聊天输入框，不发送消息"><div class="composer-icons" aria-hidden="true"><img src="assets/gift-demo/design/microphone_on_aio_oversized_c3ffe061.svg" alt=""><img src="assets/gift-demo/design/image_aio_oversized_c3ffe066.svg" alt=""><img src="assets/gift-demo/design/camera_aio_oversized_c40031e5.svg" alt=""><img src="assets/gift-demo/design/red_envelope_aio_oversized_c4003202.svg" alt=""><img src="assets/gift-demo/design/emoticon_aio_oversized_c4003208.svg" alt=""><img src="assets/gift-demo/design/add_circle_aio_oversized_c4003224.svg" alt=""></div></div>
+    </section>
+
+    <div id="receive-layer" class="modal-layer receive-layer" hidden>
+      <button class="backdrop" id="receive-backdrop" type="button" aria-label="关闭礼物" tabindex="-1"></button>
+      <section class="receive-dialog" id="receive-dialog" role="dialog" aria-modal="true" aria-label="对方视角拆礼物" tabindex="-1" data-phase="closed">
+        <button id="close-receive" class="icon-button receive-close" type="button" aria-label="关闭礼物，返回模拟聊天"><svg class="icon"><use href="#i-close"/></svg></button>
+        <div id="receive-present" class="receive-present"><h2>有一份礼物等你拆开</h2><button id="unwrap-gift" class="unwrap-button" type="button" aria-label="拆开礼盒"><span class="gift-box" aria-hidden="true"><span class="box-body"></span><span class="box-lid"></span><span class="box-ribbon"></span><span class="box-bow"></span></span></button><p>点击礼盒，收下这份心意</p></div>
+        <div id="receive-card" class="receive-card letter-sheet" hidden>
+          <span class="receive-decorations" aria-hidden="true"></span>
+          <div class="receipt-heading"><h2 data-friend-name>咕噜杏仁</h2></div>
+          <div class="receive-note"><h3 id="receive-note-title"></h3><p id="receive-note"></p></div>
+          <div id="receive-gifts" class="receive-gifts packing-grid"></div>
+          <div class="receipt-signature">来自 <span class="sender-name">沙拉酱</span><br><time data-letter-date></time><img class="sender-figure" src="assets/CodeBuddyAssets/312_397317/508.png" alt=""></div>
+          <div class="receive-actions"><button id="thank-friend" type="button" class="thank-button">发表情感谢</button><button id="try-gift" type="button" class="try-button">立即试穿</button></div>
+        </div>
+      </section>
+    </div>
+    <canvas id="confetti" class="confetti-layer" aria-hidden="true" hidden></canvas>
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  </main>
+</body>
+</html>
